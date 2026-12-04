@@ -1,0 +1,100 @@
+name: Merge Sweeper
+
+# PRs created by GITHUB_TOKEN do not trigger pull_request workflows, so
+# verify-and-merge never runs for agent-opened PRs. This sweeper runs on a
+# schedule (and on demand), finds open auto-merge-artifact PRs, re-runs the
+# same verification, and queues the merge.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify and merge labeled PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PRS=$(gh pr list --label auto-merge-artifact --state open \
+            --json number,headRefOid \
+            --jq '.[] | "\(.number) \(.headRefOid)"')
+          if [ -z "$PRS" ]; then
+            echo "No open artifact PRs."
+            exit 0
+          fi
+          echo "$PRS" | while read -r PR SHA; do
+            echo "=== PR #$PR ($SHA) ==="
+            git fetch origin "$SHA" --depth 1
+            git checkout -q "$SHA"
+
+            if ! python agent/guardrails.py --verify-pr "$PR"; then
+              echo "PR #$PR failed guardrails; skipping."
+              continue
+            fi
+
+            python - "$PR" <<'EOF'
+          import pathlib, subprocess, sys
+          pr = sys.argv[1]
+          diff = subprocess.run(
+              ["gh", "pr", "diff", pr, "--name-only"],
+              capture_output=True, text=True, check=True).stdout.split()
+          dirs = sorted({p.split("/")[1] for p in diff
+                         if p.startswith("artifacts/") and len(p.split("/")) > 2})
+          if not dirs:
+              dirs = sorted(p.parent.name for p in
+                            pathlib.Path("artifacts").glob("cycle-*/test_main.py"))
+          failed = False
+          for d in dirs:
+              r = subprocess.run([sys.executable, "-m", "pytest",
+                                  f"artifacts/{d}", "-q"])
+              failed = failed or r.returncode != 0
+          sys.exit(1 if failed else 0)
+          EOF
+            if [ $? -ne 0 ]; then
+              echo "PR #$PR failed tests; skipping."
+              continue
+            fi
+
+            python - <<'EOF'
+          import pathlib, sys
+          import xml.etree.ElementTree as ET
+          bad = []
+          for s in pathlib.Path("artifacts").rglob("output.svg"):
+              try:
+                  ET.parse(s)
+              except ET.ParseError as e:
+                  bad.append(f"{s}: {e}")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          EOF
+            if [ $? -ne 0 ]; then
+              echo "PR #$PR has invalid SVG; skipping."
+              continue
+            fi
+
+            gh pr merge "$PR" --squash --delete-branch --auto \
+              && echo "PR #$PR queued for merge." \
+              || echo "PR #$PR merge failed (may already be merged)."
+            git checkout -q "${{ github.sha }}"
+          done
