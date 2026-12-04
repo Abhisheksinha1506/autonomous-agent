@@ -67,16 +67,21 @@ class LLMClient:
     def __init__(self, dry_run: bool = False):
         self.dry_run = dry_run
         self.api_key = (os.environ.get("AI_API_KEY")
-                        or os.environ.get("GROQ_API_KEY", ""))
-        self.base_url = os.environ.get(
-            "AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+                        or os.environ.get("GROQ_API_KEY") or "").strip()
+        env_base = (os.environ.get("AI_BASE_URL") or "").strip()
+        if env_base:
+            self.base_url = env_base.rstrip("/")
+        elif os.environ.get("GROQ_API_KEY"):
+            self.base_url = "https://api.groq.com/openai/v1"
+        else:
+            self.base_url = "https://api.openai.com/v1"
         is_groq = "groq.com" in self.base_url
         default_model = ("llama-3.3-70b-versatile" if is_groq
                          else "gpt-4o-mini")
         self.models = {
-            "planner": os.environ.get("PLANNER_MODEL", default_model),
-            "builder": os.environ.get("BUILDER_MODEL", default_model),
-            "reflector": os.environ.get("REFLECTOR_MODEL", default_model),
+            "planner": os.environ.get("PLANNER_MODEL") or default_model,
+            "builder": os.environ.get("BUILDER_MODEL") or default_model,
+            "reflector": os.environ.get("REFLECTOR_MODEL") or default_model,
         }
 
     def chat(self, stage: str, system: str, user: str,
