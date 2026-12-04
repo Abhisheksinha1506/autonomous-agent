@@ -76,12 +76,18 @@ class LLMClient:
         else:
             self.base_url = "https://api.openai.com/v1"
         is_groq = "groq.com" in self.base_url
-        default_model = ("llama-3.3-70b-versatile" if is_groq
-                         else "gpt-4o-mini")
+        if is_groq:
+            defaults = {"planner": "openai/gpt-oss-120b",
+                        "builder": "openai/gpt-oss-120b",
+                        "reflector": "openai/gpt-oss-20b"}
+        else:
+            defaults = {"planner": "gpt-4o-mini",
+                        "builder": "gpt-4o-mini",
+                        "reflector": "gpt-4o-mini"}
         self.models = {
-            "planner": os.environ.get("PLANNER_MODEL") or default_model,
-            "builder": os.environ.get("BUILDER_MODEL") or default_model,
-            "reflector": os.environ.get("REFLECTOR_MODEL") or default_model,
+            "planner": os.environ.get("PLANNER_MODEL") or defaults["planner"],
+            "builder": os.environ.get("BUILDER_MODEL") or defaults["builder"],
+            "reflector": os.environ.get("REFLECTOR_MODEL") or defaults["reflector"],
         }
 
     def chat(self, stage: str, system: str, user: str,
