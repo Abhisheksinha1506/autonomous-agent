@@ -1,0 +1,3 @@
+{"title": "Add dynamic scaling for arbitrary trajectory ranges", "body": "Implement a function that calculates the min/max X and Y across all trajectories, then scales them to fit within the SVG viewport while preserving margins."}
+{"title": "Generate unique colors for any number of trajectories", "body": "Create a color palette function that cycles through a perceptually distinct set and warns when the palette is exhausted."}
+{"title": "Unit tests for edge cases", "body": "Add tests for zero initial velocity, negative drag coefficient, and very high launch angles to ensure the simulation handles them gracefully."}

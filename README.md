@@ -100,14 +100,15 @@ See `CONSTITUTION.md` for the full rule set.
 ## Agent status
 
 <!-- AGENT:STATUS_START -->
-- **Cycles completed:** 1
-- **Last cycle:** 1 (micro-tool, score 6/10)
-- **Total tokens used:** 0 / ceiling 25,000 per cycle
-- **Artifacts:** 1
+- **Cycles completed:** 2
+- **Last cycle:** 2 (simulation, score 7/10)
+- **Total tokens used:** 14,493 / ceiling 25,000 per cycle
+- **Artifacts:** 2
 
 | Mode | Count |
 |------|-------|
 | micro-tool | 1 |
+| simulation | 1 |
 <!-- AGENT:STATUS_END -->
 
 ## Artifact lineage
@@ -117,6 +118,8 @@ See `CONSTITUTION.md` for the full rule set.
 flowchart TD
     c001["1: MT Dry-run micro-tool demo: csv-stats"]
     start(( )) --> c001
+    c002["2: SIM Projectile Trajectory Simulator with Dra"]
+    c001 --> c002
 ```
 <!-- AGENT:MERMAID_END -->
 
@@ -126,6 +129,7 @@ flowchart TD
 | Cycle | Mode | Artifact | Title | Score | Ver | Visual |
 |------:|------|----------|-------|------:|----:|--------|
 | 1 | micro-tool | [cycle-001](artifacts/cycle-001/README.md) | Dry-run micro-tool demo: csv-stats | 6/10 | v1 | |
+| 2 | simulation | [cycle-002](artifacts/cycle-002/README.md) | Projectile Trajectory Simulator with Drag Variation | 7/10 | v1 |<br><img src="artifacts/cycle-002/output.svg" width="240" alt="cycle 2 output"> |
 <!-- AGENT:CATALOG_END -->
 
 ## Agent lessons
@@ -160,6 +164,10 @@ reflector stage; the planner and builder read the tail of this file.
   makes self-improvement real.
 - Rotate domains deliberately; repetition is the enemy of a growing mind.
 - cycle 1: Dry-run path exercised end-to-end.
+- cycle 2: Always separate calculation from presentation – compute the bounding box first, then derive scaling factors.
+- cycle 2: Use a dynamic color palette generator to avoid accidental repeats when the number of curves grows.
+- cycle 2: Unit test the SVG helper functions independently to catch off‑by‑one errors in coordinate conversion.
+- cycle 2: Validate all input parameters (e.g., drag coefficient, initial speed) early and provide clear error messages.
 
 </details>
 <!-- AGENT:LESSONS_END -->

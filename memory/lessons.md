@@ -24,3 +24,7 @@ reflector stage; the planner and builder read the tail of this file.
   makes self-improvement real.
 - Rotate domains deliberately; repetition is the enemy of a growing mind.
 - cycle 1: Dry-run path exercised end-to-end.
+- cycle 2: Always separate calculation from presentation – compute the bounding box first, then derive scaling factors.
+- cycle 2: Use a dynamic color palette generator to avoid accidental repeats when the number of curves grows.
+- cycle 2: Unit test the SVG helper functions independently to catch off‑by‑one errors in coordinate conversion.
+- cycle 2: Validate all input parameters (e.g., drag coefficient, initial speed) early and provide clear error messages.
