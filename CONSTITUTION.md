@@ -69,8 +69,9 @@ Let `N = cycle_count` (the 1-based number of the cycle being executed, i.e.
 
 ## 6. Secret Handling
 
-- `AI_API_KEY` lives only in GitHub Actions Secrets / the `agent-runtime`
-  environment. It must never appear in code, logs, commits, issues, or PRs.
+- `GROQ_API_KEY` / `AI_API_KEY` live only in GitHub Actions Secrets / the
+  `agent-runtime` environment. They must never appear in code, logs, commits,
+  issues, or PRs.
 - All agent output passes through secret scrubbing before being written.
 
 ## 7. Amendments

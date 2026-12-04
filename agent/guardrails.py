@@ -38,7 +38,7 @@ FORBIDDEN_PATTERNS = (
 )
 
 README_MARKER_RE = re.compile(r"<!--\s*AGENT:([A-Z_]+)_(START|END)\s*-->")
-SECRETISH_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})")
+SECRETISH_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{8,}|gsk_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})")
 
 
 def scrub(text: str) -> str:
@@ -50,7 +50,8 @@ def scrub(text: str) -> str:
     if not text:
         return text
     out = text
-    secret = os.environ.get("AI_API_KEY", "")
+    secret = (os.environ.get("AI_API_KEY")
+              or os.environ.get("GROQ_API_KEY", ""))
     if secret:
         out = out.replace(secret, "[REDACTED]")
         # Scrub partial leaks: long prefixes/suffixes of the real key.
@@ -153,36 +154,50 @@ def _readme_marker_spans(text: str) -> list[tuple[int, int]]:
 
 
 def check_readme_diff(diff_text: str, new_readme: str) -> list[str]:
-    """Ensure README.md hunks only touch lines inside AGENT marker blocks.
+    """Ensure README.md *added* lines only touch AGENT marker blocks.
 
     `diff_text` is unified diff output; `new_readme` is the post-change file
-    content (used to locate marker line numbers on the new side).
+    content (used to locate marker line numbers on the new side). Only `+`
+    lines are checked — context lines legitimately sit outside markers.
     """
     violations = []
+    required = {"STATUS", "MERMAID", "CATALOG", "LESSONS"}
+    present = set()
+    for m in README_MARKER_RE.finditer(new_readme):
+        present.add(m.group(1))
+    missing = required - present
+    if missing:
+        violations.append(
+            f"README.md is missing AGENT markers: {sorted(missing)}")
+
     spans = _readme_marker_spans(new_readme)
     in_readme = False
+    new_line = 0
+    bad_lines = []
     for line in diff_text.splitlines():
-        if line.startswith("+++ b/"):
-            in_readme = line[6:] == "README.md"
-            continue
         if line.startswith("diff --git"):
             in_readme = False
             continue
-        if not in_readme or not line.startswith("@@"):
+        if line.startswith("+++ b/"):
+            in_readme = line[6:] == "README.md"
             continue
-        m = re.search(r"\+(\d+)(?:,(\d+))?", line)
-        if not m:
+        if not in_readme:
             continue
-        start = int(m.group(1))
-        count = int(m.group(2) or "1")
-        end = start + max(count, 1) - 1
-        if count == 0:
-            end = start - 1
-        inside = any(s <= start and end <= e for s, e in spans) if count else True
-        if not inside:
-            violations.append(
-                f"README.md hunk +{start},{count} touches lines outside AGENT markers"
-            )
+        if line.startswith("@@"):
+            m = re.search(r"\+(\d+)", line)
+            new_line = int(m.group(1)) if m else 0
+            continue
+        if line.startswith("+") and not line.startswith("+++"):
+            if new_line and not any(s <= new_line <= e for s, e in spans):
+                bad_lines.append(new_line)
+            new_line += 1
+        elif line.startswith(" "):
+            new_line += 1
+        # '-' lines don't consume a new-side line number
+    if bad_lines:
+        violations.append(
+            "README.md adds lines outside AGENT markers at new-side "
+            f"lines: {bad_lines[:10]}")
     return violations
 
 

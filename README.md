@@ -51,9 +51,10 @@ See `CONSTITUTION.md` for the full rule set.
 1. **Create the `agent-runtime` environment** (Settings → Environments) so
    secrets are scoped to agent runs.
 2. **Add secrets/variables** to that environment:
-   - Secret `AI_API_KEY` — your LLM provider key (OpenAI-compatible).
-   - Variables (optional): `AI_BASE_URL`, `PLANNER_MODEL`, `BUILDER_MODEL`,
-     `REFLECTOR_MODEL`.
+   - Secret `GROQ_API_KEY` — your Groq API key (or `AI_API_KEY` for any other
+     OpenAI-compatible provider).
+   - Variables (optional): `AI_BASE_URL` (e.g. `https://api.groq.com/openai/v1`
+     for Groq), `PLANNER_MODEL`, `BUILDER_MODEL`, `REFLECTOR_MODEL`.
 3. **Branch protection**: require the `Verify and Merge` check on `main`,
    and restrict pushes so only the workflow merges artifact PRs.
 4. Enable **GitHub Discussions** for reflection posts (the workflow falls
