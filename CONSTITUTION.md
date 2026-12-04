@@ -41,6 +41,7 @@ Let `N = cycle_count` (the 1-based number of the cycle being executed, i.e.
 
 - `artifacts/**` — generated artifacts
 - `memory/**` — agent state, journal, lessons, backlog
+- `site/**` — generated showcase dashboard (GitHub Pages–ready, static HTML)
 - `prompts/**` — prompt evolution proposals (human-reviewed PRs only)
 - `README.md` — **only** inside the `<!-- AGENT:* -->` marker blocks
 

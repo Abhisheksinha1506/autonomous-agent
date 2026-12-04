@@ -269,6 +269,12 @@ def plan(client: LLMClient, cycle: int, mode: str, ctx: dict,
         "human_directives": ctx["directives"],
         "existing_titles": existing_titles()[-20:],
         "avoid_topics": ctx["state"].get("avoid_topics", []),
+        "score_history": ctx["state"].get("score_history", [])[-20:],
+        "recent_outcomes": [
+            {"cycle": j.get("cycle"), "score": j.get("score"),
+             "summary": str(j.get("summary", ""))[:200]}
+            for j in _journal_tail(8)
+        ],
     }, indent=2)
     raw = client.chat("planner", system, user, tracker)
     plan_obj = extract_json(raw)
@@ -568,6 +574,7 @@ def reflect(client: LLMClient, cycle: int, mode: str, plan_obj: dict,
         "cycle": cycle, "mode": mode, "score": score,
         "title": plan_obj.get("title") or (meta.get("title") if meta else ""),
         "summary": scrub(str(refl.get("summary", ""))),
+        "musing": scrub(str(refl.get("musing", ""))),
         "lessons": [scrub(str(l)) for l in refl.get("lessons", [])][:5],
         "tokens_used": tracker.total,
         "ts": int(time.time()),
@@ -577,6 +584,7 @@ def reflect(client: LLMClient, cycle: int, mode: str, plan_obj: dict,
     for lesson in journal_entry["lessons"]:
         with LESSONS_PATH.open("a", encoding="utf-8") as fh:
             fh.write(f"- cycle {cycle}: {lesson}\n")
+    _prune_lessons()
 
     for item in refl.get("backlog", []) or []:
         if isinstance(item, dict) and item.get("title"):
@@ -586,6 +594,28 @@ def reflect(client: LLMClient, cycle: int, mode: str, plan_obj: dict,
 
     _maybe_apply_prompt_update(refl.get("prompt_update"))
     return journal_entry
+
+
+LESSONS_MAX_LINES = 200
+
+
+def _prune_lessons() -> None:
+    """Keep lessons.md bounded: header + most recent entries."""
+    if not LESSONS_PATH.exists():
+        return
+    lines = LESSONS_PATH.read_text().splitlines()
+    if len(lines) <= LESSONS_MAX_LINES:
+        return
+    header_end = 0
+    for i, line in enumerate(lines):
+        if line.startswith("## Seed heuristics"):
+            header_end = i
+            break
+    # Keep everything through the seed section, then the newest entries.
+    keep_head = lines[:header_end + 8] if header_end else lines[:10]
+    keep_tail = lines[-(LESSONS_MAX_LINES - len(keep_head)):]
+    merged = keep_head + ["", "## Recent lessons", ""] + keep_tail
+    safe_write(LESSONS_PATH, "\n".join(merged) + "\n")
 
 
 def _journal_tail(n: int) -> list[dict]:
@@ -683,6 +713,9 @@ def main(argv: list[str] | None = None) -> int:
                            "score": entry.get("score"),
                            "title": entry.get("title")}
     state["total_tokens_used"] = state.get("total_tokens_used", 0) + tracker.total
+    history = state.get("score_history") or []
+    history = (history + [entry.get("score")])[-50:]
+    state["score_history"] = history
     state["consecutive_failures"] = 0
     save_state(state)
     log(f"Cycle {cycle:03d} complete. Tokens: {tracker.total}")

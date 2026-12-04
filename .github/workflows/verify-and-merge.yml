@@ -5,6 +5,7 @@ on:
     paths:
       - "artifacts/**"
       - "memory/**"
+      - "site/**"
       - "README.md"
 
 permissions:

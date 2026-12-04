@@ -8,6 +8,7 @@
     "title": "Dry-run micro-tool demo: csv-stats"
   },
   "consecutive_failures": 0,
+  "score_history": [],
   "seed_topics": [
     "csv-stats",
     "word-frequency",

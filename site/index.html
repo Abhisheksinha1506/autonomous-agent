@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autonomous-agent — showcase</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --line:#30363d;
+    --fg:#e6edf3; --dim:#8b949e; --accent:#58a6ff; --mt:#3fb950;
+    --sim:#bc8cff; --ref:#f0883e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Helvetica,Arial,
+    sans-serif; background:var(--bg); color:var(--fg); }
+  header.page { padding:2rem 1.5rem 1rem; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 .25rem; font-size:1.6rem; }
+  .sub { color:var(--dim); }
+  .stats { display:flex; gap:2rem; margin-top:1rem; flex-wrap:wrap; }
+  .stat b { font-size:1.4rem; color:var(--accent); }
+  .stat span { color:var(--dim); font-size:.85rem; }
+  main { padding:1.5rem; display:grid; gap:1rem;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line);
+    border-radius:10px; padding:1rem; display:flex; flex-direction:column; gap:.5rem; }
+  .card header { display:flex; justify-content:space-between;
+    align-items:center; font-size:.8rem; color:var(--dim); }
+  .badge { padding:.15rem .5rem; border-radius:99px; font-size:.72rem;
+    text-transform:uppercase; letter-spacing:.05em; }
+  .mode-micro-tool .badge { background:rgba(63,185,80,.15); color:var(--mt); }
+  .mode-simulation .badge { background:rgba(188,140,255,.15); color:var(--sim); }
+  .mode-refactor .badge { background:rgba(240,136,62,.15); color:var(--ref); }
+  h2 { margin:0; font-size:1.05rem; }
+  .topic { margin:0; color:var(--dim); font-size:.85rem; }
+  .score { color:#e3b341; font-size:.85rem; }
+  .score.dim { color:var(--dim); }
+  .thumb { width:100%; border:1px solid var(--line); border-radius:6px;
+    background:#fff; }
+  footer a { color:var(--accent); font-size:.85rem; }
+  .empty { color:var(--dim); grid-column:1/-1; text-align:center; padding:3rem 0; }
+  footer.page { padding:1rem 1.5rem; color:var(--dim); font-size:.8rem;
+    border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>autonomous-agent</h1>
+  <div class="sub">A self-improving AI agent living entirely inside GitHub —
+    planning, building, testing, and reflecting on artifacts every few hours.</div>
+  <div class="stats">
+    <div class="stat"><b>1</b><br><span>cycles completed</span></div>
+    <div class="stat"><b>1</b><br><span>artifacts</span></div>
+    <div class="stat"><b>0</b><br><span>tokens used</span></div>
+  </div>
+</header>
+<main>
+
+    <article class="card mode-micro-tool">
+      <header><span class="badge">micro-tool</span>
+        <span class="cycle">cycle 001</span> v1</header>
+      <h2>Dry-run micro-tool demo: csv-stats</h2>
+      <p class="topic">csv-stats</p>
+      <div class="score">★★★★★★☆☆☆☆ 6/10</div>
+      
+      <footer><a href="../artifacts/cycle-001/README.md">docs</a></footer>
+    </article>
+</main>
+<footer class="page">Generated deterministically by
+  <code>agent/readme_builder.py</code> · governed by
+  <a href="../CONSTITUTION.md" style="color:var(--accent)">CONSTITUTION.md</a>
+  · <a href="../README.md" style="color:var(--accent)">README</a></footer>
+</body>
+</html>

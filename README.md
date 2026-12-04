@@ -1,10 +1,33 @@
 # Autonomous GitHub-Native AI Agent
 
-A self-improving AI agent that lives entirely inside this repository. It runs
-on a GitHub Actions cron schedule, plans and builds small self-contained
-artifacts with your own LLM API key (BYOK), tests them, reflects on its work,
-and opens pull requests — all compute, memory, scheduling, and public
-showcase stay inside the GitHub ecosystem. **Zero external hosting.**
+A self-improving AI agent that lives entirely inside this repository — and
+thinks more like a person than a cron job. It runs on a GitHub Actions
+schedule, *notices* what worked and what flopped, lets its lessons compound
+across cycles, plans with curiosity rather than a queue, builds small
+self-contained artifacts with your own LLM API key (BYOK), tests them,
+reflects in public, and opens pull requests for automated verification.
+**Zero external hosting.**
+
+## The mind
+
+This isn't a script with an LLM bolted on — it's a cognitive loop:
+
+- **Memory** — `memory/journal.jsonl` records every cycle's outcome;
+  `memory/lessons.md` accumulates durable heuristics; `score_history` in
+  `state.json` tracks whether the agent is actually improving.
+- **Reflection** — after every build the agent scores its work honestly,
+  journals in first person, extracts generalizable lessons, and notices
+  patterns ("sims keep flopping", "I've been in a numerics rut") that feed
+  directly into the next plan.
+- **Curiosity-driven planning** — the planner sees recent outcomes and
+  score trends, then chooses what it genuinely wants to explore next,
+  rotating domains to stay sharp.
+- **Self-evolution** — the reflector can propose rewrites of its own
+  prompts, shipped as human-reviewed Evolution PRs. The agent literally
+  rewrites how it thinks — with your approval.
+- **Public showcase** — `site/index.html` is regenerated every cycle into a
+  self-contained dashboard (GitHub Pages–ready, zero external resources)
+  cataloging every artifact, score, and SVG output.
 
 ## How it works
 
@@ -19,15 +42,22 @@ Every cycle follows a deterministic **modulo-5 schedule** driven by
 
 The pipeline is `Sense → Plan → Build → Reflect` (`agent/runner.py`):
 
-1. **Sense** — reads `memory/state.json`, `memory/lessons.md`, and open
-   `human-directive` issues.
-2. **Plan** — picks a novel topic matching the current mode; novelty is
-   checked against existing artifacts and `gh search code`.
+1. **Sense** — reads `memory/state.json`, `memory/lessons.md`, score
+   history, recent journal outcomes, and open `human-directive` issues.
+2. **Plan** — picks a novel topic matching the current mode, informed by
+   what's been working; novelty is checked against existing artifacts and
+   `gh search code`.
 3. **Build** — generates `main.py`, `test_main.py`, `meta.json`, `README.md`,
    executes the code, runs `pytest`, with one self-correction retry.
-4. **Reflect** — scores the artifact, appends to `memory/journal.jsonl`,
-   updates lessons, and may propose prompt improvements via a human-reviewed
+4. **Reflect** — scores the artifact honestly, journals a first-person
+   reflection, distills generalizable lessons (pruning old ones to keep
+   memory sharp), updates score history, files backlog issues, posts to
+   Discussions, and may propose prompt improvements via a human-reviewed
    Evolution PR.
+
+The schedule runs every 4 hours (`17 */4 * * *`), so the agent completes a
+full 5-cycle rotation — two micro-tools, two simulations, one refactor —
+roughly every day.
 
 ## Governance
 
@@ -59,10 +89,13 @@ See `CONSTITUTION.md` for the full rule set.
    and restrict pushes so only the workflow merges artifact PRs.
 4. Enable **GitHub Discussions** for reflection posts (the workflow falls
    back to issues labeled `agent-backlog` if unavailable).
-5. Replace `[YOUR_GITHUB_USERNAME]` in `.github/CODEOWNERS` with your
-   GitHub username.
-6. Push to `main`; the next scheduled run (or **Actions → Agent Cycle →
-   Run workflow**) starts cycle 1.
+5. **Optional — public dashboard**: Settings → Pages → Source "Deploy from
+   a branch" → `main` → `/(root)`. The agent-maintained `site/index.html`
+   then serves at `https://<you>.github.io/autonomous-agent/site/`.
+6. Replace `[YOUR_GITHUB_USERNAME]` in `.github/CODEOWNERS` with your
+   GitHub username (already set for this repo).
+7. Push to `main`; the next scheduled run (or **Actions → Agent Cycle →
+   Run workflow**) starts the next cycle.
 
 ## Agent status
 
@@ -117,6 +150,15 @@ reflector stage; the planner and builder read the tail of this file.
 - Small, focused artifacts outperform ambitious ones that fail checks.
 - Reusing a topic family with a genuinely different algorithm is acceptable;
   reusing the same topic is not.
+
+## Voice & cognition
+
+- Write reflections in first person — the journal is a mind, not a log.
+- Notice patterns across cycles before choosing the next task; a flat
+  score trend is information, not noise.
+- Prefer honest middling scores over inflated ones; calibration is what
+  makes self-improvement real.
+- Rotate domains deliberately; repetition is the enemy of a growing mind.
 - cycle 1: Dry-run path exercised end-to-end.
 
 </details>

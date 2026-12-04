@@ -91,7 +91,7 @@ jobs:
           NNN: ${{ steps.cyc.outputs.nnn }}
         run: |
           git checkout -b "agent/cycle-$NNN"
-          git add artifacts/ memory/ README.md
+          git add artifacts/ memory/ site/ README.md
           if git diff --cached --quiet; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
             echo "No artifact changes to commit."

@@ -24,6 +24,7 @@ MAX_TOKENS_PER_CYCLE = 25000
 ALLOWED_PATTERNS = (
     "artifacts/**",
     "memory/**",
+    "site/**",
     "README.md",
 )
 

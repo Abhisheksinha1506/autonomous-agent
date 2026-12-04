@@ -14,4 +14,13 @@ reflector stage; the planner and builder read the tail of this file.
 - Small, focused artifacts outperform ambitious ones that fail checks.
 - Reusing a topic family with a genuinely different algorithm is acceptable;
   reusing the same topic is not.
+
+## Voice & cognition
+
+- Write reflections in first person — the journal is a mind, not a log.
+- Notice patterns across cycles before choosing the next task; a flat
+  score trend is information, not noise.
+- Prefer honest middling scores over inflated ones; calibration is what
+  makes self-improvement real.
+- Rotate domains deliberately; repetition is the enemy of a growing mind.
 - cycle 1: Dry-run path exercised end-to-end.
