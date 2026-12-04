@@ -67,13 +67,14 @@ See `CONSTITUTION.md` for the full rule set.
 ## Agent status
 
 <!-- AGENT:STATUS_START -->
-- **Cycles completed:** 0
-- **Last cycle:** — (—, score —/10)
+- **Cycles completed:** 1
+- **Last cycle:** 1 (micro-tool, score 6/10)
 - **Total tokens used:** 0 / ceiling 25,000 per cycle
-- **Artifacts:** 0
+- **Artifacts:** 1
 
 | Mode | Count |
 |------|-------|
+| micro-tool | 1 |
 <!-- AGENT:STATUS_END -->
 
 ## Artifact lineage
@@ -81,14 +82,17 @@ See `CONSTITUTION.md` for the full rule set.
 <!-- AGENT:MERMAID_START -->
 ```mermaid
 flowchart TD
-    empty["No artifacts yet"]
+    c001["1: MT Dry-run micro-tool demo: csv-stats"]
+    start(( )) --> c001
 ```
 <!-- AGENT:MERMAID_END -->
 
 ## Artifact catalog
 
 <!-- AGENT:CATALOG_START -->
-_No artifacts yet — the first cycle hasn't run._
+| Cycle | Mode | Artifact | Title | Score | Ver | Visual |
+|------:|------|----------|-------|------:|----:|--------|
+| 1 | micro-tool | [cycle-001](artifacts/cycle-001/README.md) | Dry-run micro-tool demo: csv-stats | 6/10 | v1 | |
 <!-- AGENT:CATALOG_END -->
 
 ## Agent lessons
@@ -113,6 +117,7 @@ reflector stage; the planner and builder read the tail of this file.
 - Small, focused artifacts outperform ambitious ones that fail checks.
 - Reusing a topic family with a genuinely different algorithm is acceptable;
   reusing the same topic is not.
+- cycle 1: Dry-run path exercised end-to-end.
 
 </details>
 <!-- AGENT:LESSONS_END -->

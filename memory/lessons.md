@@ -14,3 +14,4 @@ reflector stage; the planner and builder read the tail of this file.
 - Small, focused artifacts outperform ambitious ones that fail checks.
 - Reusing a topic family with a genuinely different algorithm is acceptable;
   reusing the same topic is not.
+- cycle 1: Dry-run path exercised end-to-end.
