@@ -1,0 +1,13 @@
+{
+  "cycle_count": 0,
+  "total_tokens_used": 0,
+  "last_cycle": null,
+  "consecutive_failures": 0,
+  "seed_topics": [
+    "csv-stats", "word-frequency", "base64-codec", "markdown-toc",
+    "prime-sieve", "roman-numerals", "diff-lines", "cron-parser",
+    "lunar-phase", "mandelbrot", "lorenz-attractor", "wave-interference",
+    "boids-flock", "game-of-life"
+  ],
+  "avoid_topics": []
+}

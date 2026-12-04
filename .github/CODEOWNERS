@@ -1,0 +1,6 @@
+# Everything governance- or agent-critical is owned by the repository owner.
+CONSTITUTION.md            @Abhisheksinha1506
+.github/                   @Abhisheksinha1506
+agent/                     @Abhisheksinha1506
+prompts/                   @Abhisheksinha1506
+CODEOWNERS                 @Abhisheksinha1506

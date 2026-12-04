@@ -1,0 +1,204 @@
+name: Agent Cycle
+
+on:
+  schedule:
+    # Daily at 06:17 UTC (off-peak; GitHub cron is best-effort)
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force_mode:
+        description: "Force a mode: micro | simulation | refactor (empty = modulo-5 schedule)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Run without calling the LLM (deterministic fallback plan)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  discussions: write
+
+concurrency:
+  group: agent-cycle
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    environment: agent-runtime
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Determine next cycle number
+        id: cyc
+        run: |
+          NNN=$(python -c "import json;print(f\"{json.load(open('memory/state.json'))['cycle_count']+1:03d}\")")
+          echo "nnn=$NNN" >> "$GITHUB_OUTPUT"
+          echo "Next cycle: $NNN"
+
+      - name: Build runner arguments
+        id: args
+        env:
+          FORCE_MODE: ${{ inputs.force_mode }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS="--cycle ${{ steps.cyc.outputs.nnn }}"
+          if [ -n "$FORCE_MODE" ]; then ARGS="$ARGS --force-mode $FORCE_MODE"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+
+      - name: Run autonomous agent
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          PLANNER_MODEL: ${{ vars.PLANNER_MODEL }}
+          BUILDER_MODEL: ${{ vars.BUILDER_MODEL }}
+          REFLECTOR_MODEL: ${{ vars.REFLECTOR_MODEL }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python agent/runner.py ${{ steps.args.outputs.args }}
+
+      - name: Run artifact test suite
+        run: python -m pytest artifacts/ -q
+
+      - name: Rebuild root README index
+        run: python agent/readme_builder.py
+
+      - name: Configure git
+        run: |
+          git config user.name "agent-bot"
+          git config user.email "agent-bot@users.noreply.github.com"
+
+      - name: Commit and push artifact branch
+        id: artifact_pr
+        env:
+          NNN: ${{ steps.cyc.outputs.nnn }}
+        run: |
+          git checkout -b "agent/cycle-$NNN"
+          git add artifacts/ memory/ README.md
+          if git diff --cached --quiet; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "No artifact changes to commit."
+            exit 0
+          fi
+          git commit -m "agent: cycle $NNN artifact"
+          git push -u origin "agent/cycle-$NNN"
+          echo "has_changes=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open Artifact PR
+        if: steps.artifact_pr.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NNN: ${{ steps.cyc.outputs.nnn }}
+        run: |
+          gh pr create \
+            --title "agent: cycle $NNN artifact" \
+            --body "Autonomous artifact produced by cycle $NNN. See CONSTITUTION.md for governance rules." \
+            --label "auto-merge-artifact" \
+            --head "agent/cycle-$NNN" \
+            --base "${{ github.event.repository.default_branch }}" || \
+          echo "PR may already exist; continuing."
+
+      - name: Open Evolution PR (prompt proposals)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NNN: ${{ steps.cyc.outputs.nnn }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$(git status --porcelain prompts/)" ]; then
+            echo "No prompt changes proposed."
+            exit 0
+          fi
+          BRANCH="agent/evolution-$NNN"
+          git stash push -m "prompt-evolution" -- prompts/ || true
+          git checkout -b "$BRANCH" "origin/${{ github.event.repository.default_branch }}"
+          git stash pop || true
+          git add prompts/
+          if git diff --cached --quiet; then
+            echo "No prompt changes after branch switch."
+            exit 0
+          fi
+          git commit -m "agent: prompt evolution proposal (cycle $NNN)"
+          git push -u origin "$BRANCH"
+          gh pr create \
+            --title "agent: prompt evolution proposal (cycle $NNN)" \
+            --body "Self-proposed prompt refinement from cycle $NNN. Requires human review — never auto-merged." \
+            --assignee "$OWNER" \
+            --head "$BRANCH" \
+            --base "${{ github.event.repository.default_branch }}" || \
+          echo "Evolution PR may already exist; continuing."
+
+      - name: Post reflection to Discussions
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NNN: ${{ steps.cyc.outputs.nnn }}
+        run: |
+          SUMMARY=$(python - <<'EOF'
+          import json, pathlib
+          p = pathlib.Path("memory/journal.jsonl")
+          lines = [l for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
+          if lines:
+              last = json.loads(lines[-1])
+              print(f"Cycle {last.get('cycle')}: score {last.get('score')}/10 — {last.get('summary','')}")
+              for l in last.get("lessons", [])[:3]:
+                  print(f"- {l}")
+          else:
+              print("No journal entries yet.")
+          EOF
+          )
+          if ! gh discussion create \
+            --title "Agent reflection — cycle $NNN" \
+            --body "$SUMMARY" \
+            --category "General" 2>/dev/null; then
+            gh issue create \
+              --title "Agent reflection — cycle $NNN" \
+              --body "$SUMMARY" \
+              --label "agent-backlog" || true
+          fi
+
+      - name: File backlog issues
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import json, pathlib, subprocess, sys
+          p = pathlib.Path("memory/backlog.jsonl")
+          if not p.exists():
+              sys.exit(0)
+          existing = subprocess.run(
+              ["gh", "issue", "list", "--label", "agent-backlog", "--state", "open",
+               "--json", "title", "--limit", "200"],
+              capture_output=True, text=True)
+          try:
+              titles = {i["title"] for i in json.loads(existing.stdout or "[]")}
+          except Exception:
+              titles = set()
+          for line in p.read_text().splitlines():
+              if not line.strip():
+                  continue
+              item = json.loads(line)
+              if item.get("title") in titles:
+                  continue
+              subprocess.run(["gh", "issue", "create",
+                              "--title", item["title"],
+                              "--body", item.get("body", ""),
+                              "--label", "agent-backlog"], check=False)
+          EOF
