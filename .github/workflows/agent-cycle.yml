@@ -2,8 +2,8 @@ name: Agent Cycle
 
 on:
   schedule:
-    # Daily at 06:17 UTC (off-peak; GitHub cron is best-effort)
-    - cron: "17 6 * * *"
+    # Every 4 hours at :17 (GitHub cron is best-effort)
+    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       force_mode:
