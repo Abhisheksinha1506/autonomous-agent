@@ -85,4 +85,6 @@ jobs:
             echo "PR lacks 'auto-merge-artifact' label; skipping merge."
             exit 0
           fi
-          gh pr merge "$PR" --squash --delete-branch
+          # --auto queues the merge until required checks (incl. this one)
+          # report success, avoiding a self-referential deadlock.
+          gh pr merge "$PR" --squash --delete-branch --auto
