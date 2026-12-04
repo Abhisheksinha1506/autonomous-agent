@@ -1,0 +1,15 @@
+{
+  "cycle": 1,
+  "title": "Dry-run micro-tool demo: csv-stats",
+  "topic": "csv-stats",
+  "mode": "micro-tool",
+  "version": 1,
+  "score": 6,
+  "keywords": [
+    "csv-stats",
+    "micro-tool",
+    "dry-run"
+  ],
+  "rationale": "Deterministic fallback for dry-run mode.",
+  "dry_run": true
+}
