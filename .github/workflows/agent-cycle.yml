@@ -109,6 +109,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NNN: ${{ steps.cyc.outputs.nnn }}
         run: |
+          gh label create auto-merge-artifact --color 0E8A16 \
+            --description "Agent artifact PR eligible for auto-merge" || true
+          gh label create agent-backlog --color FBCA04 \
+            --description "Follow-up tasks from agent cycles" || true
           gh pr create \
             --title "agent: cycle $NNN artifact" \
             --body "Autonomous artifact produced by cycle $NNN. See CONSTITUTION.md for governance rules." \
