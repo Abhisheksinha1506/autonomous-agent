@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -513,7 +514,6 @@ def run_build(client: LLMClient, cycle: int, mode: str, plan_obj: dict,
             return {"dir": d, "files": files}
         if corrections >= MAX_SELF_CORRECTIONS:
             # Don't leave a broken artifact behind to be committed.
-            import shutil
             shutil.rmtree(d, ignore_errors=True)
             raise RuntimeError(
                 f"Artifact failed checks after {corrections + 1} attempt(s): "
@@ -802,6 +802,9 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     except Exception as e:
         log(f"CYCLE FAILED: {scrub(str(e))}")
+        # A failed new-artifact cycle must not leave partial files behind.
+        if mode != "refactor":
+            shutil.rmtree(artifact_dir(cycle), ignore_errors=True)
         _journal_failure(cycle, mode, str(e))
         state["consecutive_failures"] = state.get("consecutive_failures", 0) + 1
         save_state(state)
