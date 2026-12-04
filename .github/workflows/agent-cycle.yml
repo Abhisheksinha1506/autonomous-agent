@@ -98,6 +98,8 @@ jobs:
             exit 0
           fi
           git commit -m "agent: cycle $NNN artifact"
+          # Cycle branches are ephemeral; clear any stale remote branch first.
+          git push origin --delete "agent/cycle-$NNN" 2>/dev/null || true
           git push -u origin "agent/cycle-$NNN"
           echo "has_changes=true" >> "$GITHUB_OUTPUT"
 
@@ -136,6 +138,7 @@ jobs:
             exit 0
           fi
           git commit -m "agent: prompt evolution proposal (cycle $NNN)"
+          git push origin --delete "$BRANCH" 2>/dev/null || true
           git push -u origin "$BRANCH"
           gh pr create \
             --title "agent: prompt evolution proposal (cycle $NNN)" \
