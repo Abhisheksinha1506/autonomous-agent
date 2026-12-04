@@ -659,6 +659,22 @@ def _prune_lessons() -> None:
     safe_write(LESSONS_PATH, "\n".join(merged) + "\n")
 
 
+def _journal_failure(cycle: int, mode: str, error: str) -> None:
+    """Record a failed cycle so reflection/discussion still happens."""
+    entry = {
+        "cycle": cycle, "mode": mode, "score": 1,
+        "title": f"Failed cycle {cycle:03d} ({mode})",
+        "summary": (f"Cycle {cycle:03d} ({mode}) failed before completing: "
+                    f"{scrub(str(error))[:400]}"),
+        "musing": "Something broke. I will diagnose and try again.",
+        "lessons": ["Failures are data — log them honestly."],
+        "tokens_used": 0, "ts": int(time.time()), "failed": True,
+    }
+    append_jsonl(JOURNAL_PATH, entry)
+    with LESSONS_PATH.open("a", encoding="utf-8") as fh:
+        fh.write(f"- cycle {cycle}: failure — {entry['summary'][:200]}\n")
+
+
 def _journal_tail(n: int) -> list[dict]:
     if not JOURNAL_PATH.exists():
         return []
@@ -750,11 +766,13 @@ def main(argv: list[str] | None = None) -> int:
                 pass
     except BudgetExceeded as e:
         log(f"ABORT: {e}")
+        _journal_failure(cycle, mode, f"Token budget exceeded: {e}")
         state["consecutive_failures"] = state.get("consecutive_failures", 0) + 1
         save_state(state)
         return 3
     except Exception as e:
         log(f"CYCLE FAILED: {scrub(str(e))}")
+        _journal_failure(cycle, mode, str(e))
         state["consecutive_failures"] = state.get("consecutive_failures", 0) + 1
         save_state(state)
         return 1

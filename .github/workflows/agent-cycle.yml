@@ -75,12 +75,15 @@ jobs:
         run: python agent/runner.py ${{ steps.args.outputs.args }}
 
       - name: Run artifact test suite
+        if: ${{ always() }}
         run: python -m pytest artifacts/ -q
 
       - name: Rebuild root README index
+        if: ${{ always() }}
         run: python agent/readme_builder.py
 
       - name: Update GitHub Wiki
+        if: ${{ always() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NNN: ${{ steps.cyc.outputs.nnn }}
@@ -105,11 +108,13 @@ jobs:
           rm -rf "$WIKI_DIR"
 
       - name: Configure git
+        if: ${{ always() }}
         run: |
           git config user.name "agent-bot"
           git config user.email "agent-bot@users.noreply.github.com"
 
       - name: Commit and push artifact branch
+        if: ${{ always() }}
         id: artifact_pr
         env:
           NNN: ${{ steps.cyc.outputs.nnn }}
@@ -128,7 +133,7 @@ jobs:
           echo "has_changes=true" >> "$GITHUB_OUTPUT"
 
       - name: Open Artifact PR
-        if: steps.artifact_pr.outputs.has_changes == 'true'
+        if: ${{ always() && steps.artifact_pr.outputs.has_changes == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NNN: ${{ steps.cyc.outputs.nnn }}
@@ -164,7 +169,7 @@ jobs:
           echo "PR may already exist; continuing."
 
       - name: Open Evolution PR (prompt proposals)
-        if: ${{ !inputs.dry_run }}
+        if: ${{ always() && !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NNN: ${{ steps.cyc.outputs.nnn }}
@@ -209,19 +214,29 @@ jobs:
           echo "Evolution PR may already exist; continuing."
 
       - name: Post reflection to Discussions
-        if: ${{ !inputs.dry_run }}
+        if: ${{ always() && !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NNN: ${{ steps.cyc.outputs.nnn }}
         run: |
-          SUMMARY=$(python - <<'EOF'
-          import json, pathlib
+          SUMMARY=$(python - "$NNN" <<'EOF'
+          import json, pathlib, sys
+          want = int(sys.argv[1])
           p = pathlib.Path("memory/journal.jsonl")
           lines = [l for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
-          if lines:
-              last = json.loads(lines[-1])
-              print(f"Cycle {last.get('cycle')}: score {last.get('score')}/10 — {last.get('summary','')}")
-              for l in last.get("lessons", [])[:3]:
+          entry = None
+          for l in reversed(lines):
+              e = json.loads(l)
+              if e.get("cycle") == want:
+                  entry = e
+                  break
+          if entry is None and lines:
+              entry = json.loads(lines[-1])
+          if entry:
+              print(f"Cycle {entry.get('cycle')}: score {entry.get('score')}/10 — {entry.get('summary','')}")
+              if entry.get("musing"):
+                  print(f"_{entry['musing']}_")
+              for l in entry.get("lessons", [])[:3]:
                   print(f"- {l}")
           else:
               print("No journal entries yet.")
@@ -238,7 +253,7 @@ jobs:
           fi
 
       - name: File backlog issues
-        if: ${{ !inputs.dry_run }}
+        if: ${{ always() && !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
