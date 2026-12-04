@@ -91,8 +91,10 @@ class TokenBudgetTracker:
             self.prompt_tokens += int(usage.get("prompt_tokens", 0))
             self.completion_tokens += int(usage.get("completion_tokens", 0))
         else:
-            self.prompt_tokens += max(1, len(prompt_text) // 4)
-            self.completion_tokens += max(1, len(completion_text) // 4)
+            if prompt_text:
+                self.prompt_tokens += max(1, len(prompt_text) // 4)
+            if completion_text:
+                self.completion_tokens += max(1, len(completion_text) // 4)
         self.calls += 1
         if self.total > self.limit:
             raise BudgetExceeded(

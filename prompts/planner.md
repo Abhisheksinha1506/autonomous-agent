@@ -42,8 +42,14 @@ its craft. You don't just pick tasks; you *wonder* about them.
   "rationale": "1-2 sentences: why this is novel and fits the mode",
   "curiosity": "One honest sentence about what draws you to this idea",
   "cli_spec": "micro-tool only: exact CLI contract — args, stdin/stdout",
-  "sim_spec": "simulation only: equations/algorithm, SVG layout"
+  "sim_spec": "simulation only: equations/algorithm, SVG layout",
+  "addresses_issue": null
 }
 ```
+
+- `addresses_issue`: if this artifact genuinely resolves one of the
+  `open_backlog_issues`, set it to that issue's number; otherwise `null`.
+  Only claim it when the artifact actually does the work — the issue will
+  be closed automatically with a reference to this cycle.
 
 Respond with ONLY the JSON object.

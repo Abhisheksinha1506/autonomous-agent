@@ -235,7 +235,44 @@ def sense(state: dict) -> dict:
     if issues:
         directives = [f"- {i.get('title')}: {i.get('body', '')[:300]}"
                       for i in issues]
-    return {"state": state, "lessons": lessons, "directives": directives}
+    backlog = _tidy_backlog_issues()
+    return {"state": state, "lessons": lessons, "directives": directives,
+            "backlog_issues": backlog}
+
+
+def _norm_title(t: str) -> str:
+    return re.sub(r"\W+", " ", t.lower()).strip()
+
+
+def _tidy_backlog_issues() -> list[dict]:
+    """Fetch open agent-backlog issues; auto-close exact-title duplicates."""
+    issues = gh_json(["issue", "list", "--label", "agent-backlog",
+                      "--state", "open", "--json", "number,title",
+                      "--limit", "100"]) or []
+    issues.sort(key=lambda i: i.get("number", 0))
+    seen: dict[str, int] = {}
+    kept = []
+    for issue in issues:
+        key = _norm_title(issue.get("title", ""))
+        if not key:
+            continue
+        if key in seen:
+            n = issue.get("number")
+            sh(["gh", "issue", "close", str(n),
+                "--comment", f"Duplicate of #{seen[key]} — closing automatically."])
+            log(f"Closed duplicate backlog issue #{n}.")
+        else:
+            seen[key] = issue.get("number")
+            kept.append(issue)
+    return kept
+
+
+def close_issue(issue_number: int, comment: str) -> None:
+    r = sh(["gh", "issue", "close", str(issue_number), "--comment", comment])
+    if r.returncode == 0:
+        log(f"Closed issue #{issue_number}.")
+    else:
+        log(f"Could not close issue #{issue_number}: {scrub(r.stderr.strip())[:200]}")
 
 
 # ---------------------------------------------------------------------------
@@ -267,6 +304,10 @@ def plan(client: LLMClient, cycle: int, mode: str, ctx: dict,
         "cycle_count": ctx["state"].get("cycle_count", 0),
         "recent_lessons": ctx["lessons"][-2000:],
         "human_directives": ctx["directives"],
+        "open_backlog_issues": [
+            {"number": i.get("number"), "title": i.get("title")}
+            for i in ctx.get("backlog_issues", [])
+        ],
         "existing_titles": existing_titles()[-20:],
         "avoid_topics": ctx["state"].get("avoid_topics", []),
         "score_history": ctx["state"].get("score_history", [])[-20:],
@@ -696,6 +737,17 @@ def main(argv: list[str] | None = None) -> int:
 
         entry = reflect(client, cycle, mode, plan_obj, build_result, ctx,
                         tracker)
+
+        # Close a backlog issue this cycle genuinely addressed.
+        issue_no = plan_obj.get("addresses_issue")
+        if issue_no:
+            try:
+                close_issue(int(issue_no),
+                            f"Addressed by autonomous cycle {cycle:03d} "
+                            f"({mode}). Artifact: `artifacts/cycle-{cycle:03d}/` "
+                            "— see the merged artifact PR for details.")
+            except (TypeError, ValueError):
+                pass
     except BudgetExceeded as e:
         log(f"ABORT: {e}")
         state["consecutive_failures"] = state.get("consecutive_failures", 0) + 1

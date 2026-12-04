@@ -1,0 +1,51 @@
+name: Repo CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile agent code
+        run: python -m compileall -q agent/
+
+      - name: Validate memory JSON files
+        run: |
+          python - <<'EOF'
+          import json, pathlib, sys
+          for p in pathlib.Path("memory").glob("*.json"):
+              json.loads(p.read_text())
+              print(f"OK {p}")
+          EOF
+
+      - name: Check README agent markers
+        run: |
+          python - <<'EOF'
+          import pathlib, sys
+          text = pathlib.Path("README.md").read_text()
+          for name in ("STATUS", "MERMAID", "CATALOG", "LESSONS"):
+              assert f"AGENT:{name}_START" in text, name
+              assert f"AGENT:{name}_END" in text, name
+          print("All AGENT markers present.")
+          EOF
+
+      - name: Run agent unit tests
+        run: python -m pytest tests/ -q
+
+      - name: Run artifact test suite
+        run: python -m pytest artifacts/ -q
