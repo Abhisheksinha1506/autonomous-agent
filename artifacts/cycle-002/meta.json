@@ -1,0 +1,16 @@
+{
+  "cycle": 2,
+  "title": "Projectile Trajectory Simulator with Drag Variation",
+  "topic": "projectile-drag-sim",
+  "mode": "simulation",
+  "version": 1,
+  "score": 7,
+  "keywords": [
+    "projectile",
+    "drag",
+    "svg",
+    "physics",
+    "simulation"
+  ],
+  "rationale": "A deterministic, stdlib\u2011only simulation that renders an SVG of projectile paths under several drag coefficients, complete with axes, title, and legend \u2013 satisfying the simulation mode while showcasing clean SVG generation."
+}
