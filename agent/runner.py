@@ -110,25 +110,39 @@ class LLMClient:
             "max_tokens": max_tokens,
             "temperature": 0.7,
         }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-                "User-Agent": "autonomous-agent/1.0",
-                "Accept": "application/json",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "replace")[:500]
-            raise RuntimeError(f"LLM HTTP {e.code}: {scrub(detail)}") from e
-        except urllib.error.URLError as e:
-            raise RuntimeError(f"LLM request failed: {e.reason}") from e
+        body = None
+        last_err = ""
+        for attempt in range(4):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self.api_key}",
+                    "User-Agent": "autonomous-agent/1.0",
+                    "Accept": "application/json",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "replace")[:500]
+                last_err = f"LLM HTTP {e.code}: {scrub(detail)}"
+                if e.code == 429 or e.code >= 500:
+                    m = re.search(r"try again in ([\d.]+)s", detail)
+                    wait = min(float(m.group(1)) + 1 if m else 15 * (attempt + 1), 90)
+                    log(f"LLM {e.code}; retrying in {wait:.0f}s "
+                        f"(attempt {attempt + 1}/4)")
+                    time.sleep(wait)
+                    continue
+                raise RuntimeError(last_err) from e
+            except urllib.error.URLError as e:
+                raise RuntimeError(f"LLM request failed: {e.reason}") from e
+        if body is None:
+            raise RuntimeError(f"LLM unavailable after retries: {last_err}")
 
         choice = (body.get("choices") or [{}])[0]
         text = (choice.get("message") or {}).get("content") or ""
@@ -498,6 +512,9 @@ def run_build(client: LLMClient, cycle: int, mode: str, plan_obj: dict,
             log(f"Artifact cycle-{cycle:03d} built and tests pass.")
             return {"dir": d, "files": files}
         if corrections >= MAX_SELF_CORRECTIONS:
+            # Don't leave a broken artifact behind to be committed.
+            import shutil
+            shutil.rmtree(d, ignore_errors=True)
             raise RuntimeError(
                 f"Artifact failed checks after {corrections + 1} attempt(s): "
                 f"{detail}")

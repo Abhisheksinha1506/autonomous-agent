@@ -48,4 +48,12 @@ jobs:
         run: python -m pytest tests/ -q
 
       - name: Run artifact test suite
-        run: python -m pytest artifacts/ -q
+        run: |
+          # Per-directory runs avoid pytest module-name collisions
+          # (every artifact has its own test_main.py).
+          FAIL=0
+          for d in artifacts/cycle-*/; do
+            [ -f "$d/test_main.py" ] || continue
+            python -m pytest "$d" -q || FAIL=1
+          done
+          exit $FAIL
