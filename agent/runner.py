@@ -110,6 +110,8 @@ class LLMClient:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.api_key}",
+                "User-Agent": "autonomous-agent/1.0",
+                "Accept": "application/json",
             },
             method="POST",
         )
