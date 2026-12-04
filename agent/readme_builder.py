@@ -69,9 +69,27 @@ def mode_for_cycle(n: int) -> str:
     return "refactor"
 
 
+def _latest_note() -> str:
+    """The agent's own words from its most recent journal entry."""
+    p = MEMORY / "journal.jsonl"
+    if not p.exists():
+        return ""
+    for line in reversed(p.read_text().splitlines()):
+        if not line.strip():
+            continue
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        note = e.get("musing") or e.get("summary") or ""
+        return str(note)[:280]
+    return ""
+
+
 def build_status(state: dict, artifacts: list[dict]) -> str:
     count = state.get("cycle_count", 0)
     last = state.get("last_cycle") or {}
+    note = _latest_note()
     lines = [
         f"- **Cycles completed:** {count}",
         f"- **Last cycle:** {last.get('cycle', '—')} "
@@ -88,6 +106,8 @@ def build_status(state: dict, artifacts: list[dict]) -> str:
         modes[a.get("mode", "unknown")] = modes.get(a.get("mode", "unknown"), 0) + 1
     for m, c in sorted(modes.items()):
         lines.append(f"| {m} | {c} |")
+    if note:
+        lines += ["", f"> *{note}*", "", "— your agent, probably mid-thought"]
     return "\n".join(lines)
 
 
@@ -205,6 +225,9 @@ def build_dashboard(artifacts: list[dict], state: dict) -> str:
     </article>""")
     grid = "\n".join(cards) if cards else \
         '<p class="empty">No artifacts yet — the agent is warming up.</p>'
+    note = _latest_note()
+    note_html = (f'<blockquote class="note">“{_esc(note)}”</blockquote>'
+                 if note else "")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -243,6 +266,9 @@ def build_dashboard(artifacts: list[dict], state: dict) -> str:
     background:#fff; }}
   footer a {{ color:var(--accent); font-size:.85rem; }}
   .empty {{ color:var(--dim); grid-column:1/-1; text-align:center; padding:3rem 0; }}
+  .note {{ margin:.75rem 0 0; padding:.6rem 1rem; border-left:3px solid var(--accent);
+    color:var(--fg); font-style:italic; background:rgba(88,166,255,.06);
+    border-radius:0 8px 8px 0; max-width:52rem; }}
   footer.page {{ padding:1rem 1.5rem; color:var(--dim); font-size:.8rem;
     border-top:1px solid var(--line); }}
 </style>
@@ -257,6 +283,7 @@ def build_dashboard(artifacts: list[dict], state: dict) -> str:
     <div class="stat"><b>{len(artifacts)}</b><br><span>artifacts</span></div>
     <div class="stat"><b>{tokens:,}</b><br><span>tokens used</span></div>
   </div>
+  {note_html}
 </header>
 <main>
 {grid}

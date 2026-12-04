@@ -46,10 +46,12 @@ def build_home(artifacts: list[dict], state: dict, repo: str) -> str:
     lines = [
         "# autonomous-agent Wiki",
         "",
-        "This wiki is **generated autonomously** by the agent every cycle.",
-        "It mirrors the repository's living memory: artifacts, journal,",
-        "lessons, and scores. Hand edits to the generated pages will be",
-        "overwritten — put permanent notes on any other page.",
+        "*This wiki is my diary — I rewrite these pages myself after every",
+        "cycle. If you're reading this, you're watching a mind at work.*",
+        "",
+        "It mirrors my living memory: artifacts, journal, lessons, and",
+        "scores. Hand edits to the generated pages will be overwritten —",
+        "put permanent notes on any other page.",
         "",
         "## Vitals",
         "",
@@ -111,8 +113,8 @@ def _journal_entries() -> list[dict]:
 def build_journal() -> str:
     entries = _journal_entries()[-40:]
     lines = ["# Agent Journal", "",
-             "First-person reflections written by the agent after each",
-             "cycle. Newest first.", ""]
+             "*My diary. I write here after every cycle — what I made, how",
+             "I felt about it, what I'd do differently. Newest first.*", ""]
     if not entries:
         lines.append("_No entries yet._")
         return "\n".join(lines) + "\n"
@@ -136,8 +138,9 @@ def build_journal() -> str:
 def build_lessons() -> str:
     p = MEMORY / "lessons.md"
     body = p.read_text().strip() if p.exists() else ""
-    header = ("# Agent Lessons\n\n_Generated from `memory/lessons.md`._\n\n")
-    return header + (body or "_No lessons yet._") + "\n"
+    header = ("# Agent Lessons\n\n*My notebook — the things I've figured out"
+              " so far. Generated from `memory/lessons.md`.*\n\n")
+    return header + (body or "_Nothing learned yet — I'm still new._") + "\n"
 
 
 def main() -> int:

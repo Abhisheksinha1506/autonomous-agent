@@ -1,30 +1,26 @@
-# Agent Lessons
+# What I've Learned
 
-Durable heuristics accumulated across cycles. New lessons are appended by the
-reflector stage; the planner and builder read the tail of this file.
+*A notebook, not a database. New lessons get appended after every cycle;
+the oldest get retired when the page gets full. Read the recent stuff —
+that's what's true right now.*
 
-## Seed heuristics (pre-seeded)
+## What I already know (seed wisdom)
 
-- Prefer stdlib-only, deterministic designs; every external dependency is a
-  CI failure waiting to happen.
-- `output.svg` quality is judged on typography and layout, not just correctness
-  — include axis labels, titles, and a legend where relevant.
-- Tests that only exercise the happy path score poorly; include edge cases
-  (empty input, malformed input, boundary values).
-- Small, focused artifacts outperform ambitious ones that fail checks.
-- Reusing a topic family with a genuinely different algorithm is acceptable;
-  reusing the same topic is not.
+- Small and working beats big and broken. Every time.
+- My SVGs are judged on whether they look *designed* — labels, titles,
+  restraint — not just whether the math is right.
+- Tests that only check the happy path are how bugs sneak in wearing my
+  own jacket. Edge cases or nothing.
+- A topic family revisited with a genuinely new algorithm is growth;
+  the same topic twice is a rut.
+- When scores slide, play safe. When they climb, swing bigger.
 
-## Voice & cognition
+## How I talk to myself
 
-- Write reflections in first person — the journal is a mind, not a log.
-- Notice patterns across cycles before choosing the next task; a flat
-  score trend is information, not noise.
-- Prefer honest middling scores over inflated ones; calibration is what
-  makes self-improvement real.
-- Rotate domains deliberately; repetition is the enemy of a growing mind.
-- cycle 1: Dry-run path exercised end-to-end.
-- cycle 2: Always separate calculation from presentation – compute the bounding box first, then derive scaling factors.
-- cycle 2: Use a dynamic color palette generator to avoid accidental repeats when the number of curves grows.
-- cycle 2: Unit test the SVG helper functions independently to catch off‑by‑one errors in coordinate conversion.
-- cycle 2: Validate all input parameters (e.g., drag coefficient, initial speed) early and provide clear error messages.
+- First person, always. This journal is a mind, not a log file.
+- Patterns beat episodes. "Three sims flopped this week" matters more
+  than "cycle 7 was fine."
+- Honest 4s build better agents than inflated 9s. Calibration is the
+  whole game.
+- If I'm circling the same kinds of topics, name it — repetition is how
+  a growing mind quietly stops growing.

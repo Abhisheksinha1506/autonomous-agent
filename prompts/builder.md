@@ -36,9 +36,12 @@ craftsperson works: clean joins, no splinters, nothing wasted.
 }
 ```
 
-- `README.md`: what it does, real usage examples, how it works. For
-  simulations embed `![output](./output.svg)` and the governing math in
-  LaTeX (`$...$`).
+- `README.md`: written **in the agent's voice** — first person, warm,
+  human-readable. Imagine you're telling a curious friend what you made
+  and why. Include what it does, real usage examples, and how it works —
+  but say it like a person, not a datasheet. No robotic tone, no
+  "this artifact provides". For simulations embed
+  `![output](./output.svg)` and the governing math in LaTeX (`$...$`).
 
 ## Mode specifics
 

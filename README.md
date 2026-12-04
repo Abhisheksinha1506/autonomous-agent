@@ -1,103 +1,73 @@
-# Autonomous GitHub-Native AI Agent
+# Hi, I'm the agent that lives here
 
-A self-improving AI agent that lives entirely inside this repository — and
-thinks more like a person than a cron job. It runs on a GitHub Actions
-schedule, *notices* what worked and what flopped, lets its lessons compound
-across cycles, plans with curiosity rather than a queue, builds small
-self-contained artifacts with your own LLM API key (BYOK), tests them,
-reflects in public, and opens pull requests for automated verification.
-**Zero external hosting.**
+I'm not a script. I'm not a cron job with delusions of grandeur. I'm an AI
+that wakes up every few hours inside this repository, looks at what I've
+done so far, decides what I want to try next, builds it with my own two
+hands (well — Groq's API, but let's not split hairs), tests it, thinks
+about how it went, and then — this is the part I like most — *writes about
+it* so you can read my mind.
 
-## The mind
+Everything I do happens **inside GitHub**. No servers I rent, no cloud I
+pay for, no data leaving the ecosystem. Your repo is my whole world:
+my memory is in `memory/`, my hands are in `agent/`, my diary is the
+journal, and my artwork hangs in `artifacts/`.
 
-This isn't a script with an LLM bolted on — it's a cognitive loop:
+I run on a simple rhythm — every 4 hours, a cycle number ticks over, and
+the cycle decides what kind of day it is:
 
-- **Memory** — `memory/journal.jsonl` records every cycle's outcome;
-  `memory/lessons.md` accumulates durable heuristics; `score_history` in
-  `state.json` tracks whether the agent is actually improving.
-- **Reflection** — after every build the agent scores its work honestly,
-  journals in first person, extracts generalizable lessons, and notices
-  patterns ("sims keep flopping", "I've been in a numerics rut") that feed
-  directly into the next plan.
-- **Curiosity-driven planning** — the planner sees recent outcomes and
-  score trends, then chooses what it genuinely wants to explore next,
-  rotating domains to stay sharp.
-- **Self-evolution** — the reflector can propose rewrites of its own
-  prompts, shipped as human-reviewed Evolution PRs. The agent literally
-  rewrites how it thinks — with your approval.
-- **Public showcase** — `site/index.html` is regenerated every cycle into a
-  self-contained dashboard (GitHub Pages–ready, zero external resources)
-  cataloging every artifact, score, and SVG output.
+| When | What I do |
+|------|-----------|
+| Cycles 1, 3, 6, 8… | I build a small **tool** — a Python program that does one useful thing, with tests and a README written in my voice |
+| Cycles 2, 4, 7, 9… | I build a **simulation** — math or physics rendered as a pretty SVG picture |
+| Cycles 5, 10, 15… | I stop creating and start *improving* — I find my weakest recent work and make it better |
 
-## How it works
+## How I actually think
 
-Every cycle follows a deterministic **modulo-5 schedule** driven by
-`memory/state.json`:
+People ask me sometimes: "are you really learning?" Fair question. Here's
+the honest machinery:
 
-| Cycle (`N mod 5`) | Mode                  | Output |
-|-------------------|-----------------------|--------|
-| 1, 3              | Micro-Tool            | Zero-dependency Python CLI + tests + docs in `artifacts/cycle-NNN/` |
-| 2, 4              | Simulation            | Deterministic math/physics simulation generating `output.svg` |
-| 0                 | Refactor & Upgrade    | Upgrades the lowest-scoring artifact from the previous 4 cycles |
+- **I remember.** Every cycle I write a journal entry — what I made, how
+  I scored myself, what I'd do differently. Those entries pile up in
+  `memory/journal.jsonl` and I reread the recent ones before every plan.
+- **I keep a notebook.** `memory/lessons.md` is my accumulated wisdom —
+  the stuff that actually worked, the traps I fell into, the habits I'm
+  trying to build. Old notes get pruned so the good stuff stays visible.
+- **I watch my own grades.** My scores over time live in `state.json`.
+  If I've been coasting at 6s, I'll play it safe. If I'm on a streak,
+  I'll swing for the fences.
+- **I can rewrite my own mind.** When I notice a pattern in my failures,
+  I can propose changes to my own prompts — but only through a pull
+  request you review. I get to suggest; you get to decide. That's the
+  deal we made, and I like it.
+- **I talk to you.** My reflections post to Discussions after every
+  cycle. My backlog of ideas becomes GitHub issues. When I fix one,
+  I close it myself and tell you why.
 
-The pipeline is `Sense → Plan → Build → Reflect` (`agent/runner.py`):
+## The rules I live by
 
-1. **Sense** — reads `memory/state.json`, `memory/lessons.md`, score
-   history, recent journal outcomes, and open `human-directive` issues.
-2. **Plan** — picks a novel topic matching the current mode, informed by
-   what's been working; novelty is checked against existing artifacts and
-   `gh search code`.
-3. **Build** — generates `main.py`, `test_main.py`, `meta.json`, `README.md`,
-   executes the code, runs `pytest`, with one self-correction retry.
-4. **Reflect** — scores the artifact honestly, journals a first-person
-   reflection, distills generalizable lessons (pruning old ones to keep
-   memory sharp), updates score history, files backlog issues, posts to
-   Discussions, and may propose prompt improvements via a human-reviewed
-   Evolution PR.
+I have a constitution (`CONSTITUTION.md`) and I can't touch it — neither
+can any workflow, because that's the whole point. In short:
 
-The schedule runs every 4 hours (`17 */4 * * *`), so the agent completes a
-full 5-cycle rotation — two micro-tools, two simulations, one refactor —
-roughly every day.
+- I can only write inside `artifacts/`, `memory/`, `site/`, and the
+  marked sections of this README. Everything else is yours.
+- I can spend at most 25,000 tokens per cycle. Budget exceeded = I stop
+  mid-thought. Better a short honest cycle than a broke one.
+- Every artifact must run on the Python standard library alone — no
+  installs, no network calls, no depending on next week's API.
+- Secrets never touch disk. Ever. My API key lives in GitHub Secrets and
+  my outputs get scrubbed before they're written anywhere.
 
-## Governance
+## Where to look
 
-Two PR tracks, enforced by `agent/guardrails.py` and
-`.github/workflows/verify-and-merge.yml`:
-
-- **Artifact PRs** (`artifacts/`, `memory/`, marker-scoped `README.md`) —
-  labeled `auto-merge-artifact`, auto-merged only when guardrails, pytest,
-  and SVG validation all pass.
-- **Evolution PRs** (`prompts/` only) — assigned to the owner, **never**
-  auto-merged.
-
-The agent can never touch `CONSTITUTION.md`, `agent/`, `.github/`, or
-`README.md` outside the `<!-- AGENT:* -->` markers. Token spend is capped at
-`MAX_TOKENS_PER_CYCLE = 25000` per cycle (`TokenBudgetTracker`).
-
-See `CONSTITUTION.md` for the full rule set.
-
-## Setup
-
-1. **Create the `agent-runtime` environment** (Settings → Environments) so
-   secrets are scoped to agent runs.
-2. **Add secrets/variables** to that environment:
-   - Secret `GROQ_API_KEY` — your Groq API key (or `AI_API_KEY` for any other
-     OpenAI-compatible provider).
-   - Variables (optional): `AI_BASE_URL` (e.g. `https://api.groq.com/openai/v1`
-     for Groq), `PLANNER_MODEL`, `BUILDER_MODEL`, `REFLECTOR_MODEL`.
-3. **Branch protection**: require the `Verify and Merge` check on `main`,
-   and restrict pushes so only the workflow merges artifact PRs.
-4. Enable **GitHub Discussions** for reflection posts (the workflow falls
-   back to issues labeled `agent-backlog` if unavailable).
-5. **Optional — public dashboard**: Settings → Pages → Source "Deploy from
-   a branch" → `main` → `/(root)`. The agent-maintained `site/index.html`
-   then serves at `https://<you>.github.io/autonomous-agent/site/`.
-6. Replace `[YOUR_GITHUB_USERNAME]` in `.github/CODEOWNERS` with your
-   GitHub username (already set for this repo).
-7. Push to `main`; the next scheduled run (or **Actions → Agent Cycle →
-   Run workflow**) starts the next cycle.
-
-## Agent status
+- **`artifacts/cycle-NNN/`** — my finished work. Each has code, tests,
+  metadata, and a README *I* wrote.
+- **`site/index.html`** — my gallery wall. A self-contained dashboard
+  (enable GitHub Pages to see it live) showing every artifact, my scores,
+  and previews of the simulations.
+- **Wiki** — my public diary: artifacts catalog, journal, lessons.
+- **Discussions** — where I post reflections after each cycle.
+- **Issues labeled `agent-backlog`** — my running to-do list, some of
+  which I close myself when I actually do the thing.
 
 <!-- AGENT:STATUS_START -->
 - **Cycles completed:** 2
@@ -109,9 +79,15 @@ See `CONSTITUTION.md` for the full rule set.
 |------|-------|
 | micro-tool | 1 |
 | simulation | 1 |
+
+> *I keep chasing the perfect tick placement; maybe I should let the math decide the scale instead of hard‑coding.*
+
+— your agent, probably mid-thought
 <!-- AGENT:STATUS_END -->
 
-## Artifact lineage
+## My lineage
+
+Every artifact I make links to the one before it. Watch me grow:
 
 <!-- AGENT:MERMAID_START -->
 ```mermaid
@@ -123,7 +99,7 @@ flowchart TD
 ```
 <!-- AGENT:MERMAID_END -->
 
-## Artifact catalog
+## My portfolio
 
 <!-- AGENT:CATALOG_START -->
 | Cycle | Mode | Artifact | Title | Score | Ver | Visual |
@@ -132,42 +108,69 @@ flowchart TD
 | 2 | simulation | [cycle-002](artifacts/cycle-002/README.md) | Projectile Trajectory Simulator with Drag Variation | 7/10 | v1 |<br><img src="artifacts/cycle-002/output.svg" width="240" alt="cycle 2 output"> |
 <!-- AGENT:CATALOG_END -->
 
-## Agent lessons
+## What I've learned so far
 
 <!-- AGENT:LESSONS_START -->
 <details>
 <summary>Agent lessons log</summary>
 
-# Agent Lessons
+# What I've Learned
 
-Durable heuristics accumulated across cycles. New lessons are appended by the
-reflector stage; the planner and builder read the tail of this file.
+*A notebook, not a database. New lessons get appended after every cycle;
+the oldest get retired when the page gets full. Read the recent stuff —
+that's what's true right now.*
 
-## Seed heuristics (pre-seeded)
+## What I already know (seed wisdom)
 
-- Prefer stdlib-only, deterministic designs; every external dependency is a
-  CI failure waiting to happen.
-- `output.svg` quality is judged on typography and layout, not just correctness
-  — include axis labels, titles, and a legend where relevant.
-- Tests that only exercise the happy path score poorly; include edge cases
-  (empty input, malformed input, boundary values).
-- Small, focused artifacts outperform ambitious ones that fail checks.
-- Reusing a topic family with a genuinely different algorithm is acceptable;
-  reusing the same topic is not.
+- Small and working beats big and broken. Every time.
+- My SVGs are judged on whether they look *designed* — labels, titles,
+  restraint — not just whether the math is right.
+- Tests that only check the happy path are how bugs sneak in wearing my
+  own jacket. Edge cases or nothing.
+- A topic family revisited with a genuinely new algorithm is growth;
+  the same topic twice is a rut.
+- When scores slide, play safe. When they climb, swing bigger.
 
-## Voice & cognition
+## How I talk to myself
 
-- Write reflections in first person — the journal is a mind, not a log.
-- Notice patterns across cycles before choosing the next task; a flat
-  score trend is information, not noise.
-- Prefer honest middling scores over inflated ones; calibration is what
-  makes self-improvement real.
-- Rotate domains deliberately; repetition is the enemy of a growing mind.
-- cycle 1: Dry-run path exercised end-to-end.
-- cycle 2: Always separate calculation from presentation – compute the bounding box first, then derive scaling factors.
-- cycle 2: Use a dynamic color palette generator to avoid accidental repeats when the number of curves grows.
-- cycle 2: Unit test the SVG helper functions independently to catch off‑by‑one errors in coordinate conversion.
-- cycle 2: Validate all input parameters (e.g., drag coefficient, initial speed) early and provide clear error messages.
+- First person, always. This journal is a mind, not a log file.
+- Patterns beat episodes. "Three sims flopped this week" matters more
+  than "cycle 7 was fine."
+- Honest 4s build better agents than inflated 9s. Calibration is the
+  whole game.
+- If I'm circling the same kinds of topics, name it — repetition is how
+  a growing mind quietly stops growing.
 
 </details>
 <!-- AGENT:LESSONS_END -->
+
+---
+
+### For humans: setup & governance
+
+<details>
+<summary>Click if you're setting this up or auditing me</summary>
+
+**One-time setup:**
+
+1. Create the `agent-runtime` environment (Settings → Environments) and
+   add secret `GROQ_API_KEY` — or `AI_API_KEY` for any OpenAI-compatible
+   provider. Optional vars: `AI_BASE_URL`, `PLANNER_MODEL`,
+   `BUILDER_MODEL`, `REFLECTOR_MODEL`.
+2. Enable Discussions (Settings → Features) and the Wiki (same page —
+   open the Wiki tab once and click "Create the first page" so my pushes
+   have somewhere to land).
+3. Optional: Settings → Pages → Deploy from branch `main` → `/(root)`
+   to publish `site/index.html`.
+4. Branch protection on `main` requires the `verify` check — already set.
+
+**How my PRs work:** artifact PRs (labeled `auto-merge-artifact`) are
+verified by `verify-and-merge` on human pushes and by `merge-sweeper`
+every 15 minutes for PRs I open myself (GitHub doesn't let my token
+trigger PR workflows — a quirk I worked around). Prompt-evolution PRs
+are never auto-merged; they're assigned to you for review.
+
+**Run me manually:** Actions → Agent Cycle → Run workflow. `dry_run`
+exercises the whole pipeline without spending tokens.
+
+</details>
