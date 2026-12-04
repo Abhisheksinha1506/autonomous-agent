@@ -5,11 +5,12 @@ Provider-agnostic: talks to any OpenAI-compatible chat-completions endpoint
 configured via environment variables. Uses only the Python standard library.
 
 Environment:
-    AI_API_KEY       required (unless --dry-run)
+    GROQ_API_KEY or AI_API_KEY   required (unless --dry-run)
     AI_BASE_URL      default https://api.openai.com/v1
-    PLANNER_MODEL    default gpt-4o-mini
-    BUILDER_MODEL    default gpt-4o-mini
-    REFLECTOR_MODEL  default gpt-4o-mini
+                                 (use https://api.groq.com/openai/v1 for Groq)
+    PLANNER_MODEL    default: provider-aware (Groq: llama-3.3-70b-versatile)
+    BUILDER_MODEL    default: provider-aware
+    REFLECTOR_MODEL  default: provider-aware
     GH_TOKEN         optional, enables gh CLI lookups
     GITHUB_REPOSITORY owner/name (set automatically in Actions)
 
@@ -65,13 +66,17 @@ MODE_NAMES = {1: "micro-tool", 3: "micro-tool", 2: "simulation",
 class LLMClient:
     def __init__(self, dry_run: bool = False):
         self.dry_run = dry_run
-        self.api_key = os.environ.get("AI_API_KEY", "")
+        self.api_key = (os.environ.get("AI_API_KEY")
+                        or os.environ.get("GROQ_API_KEY", ""))
         self.base_url = os.environ.get(
             "AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        is_groq = "groq.com" in self.base_url
+        default_model = ("llama-3.3-70b-versatile" if is_groq
+                         else "gpt-4o-mini")
         self.models = {
-            "planner": os.environ.get("PLANNER_MODEL", "gpt-4o-mini"),
-            "builder": os.environ.get("BUILDER_MODEL", "gpt-4o-mini"),
-            "reflector": os.environ.get("REFLECTOR_MODEL", "gpt-4o-mini"),
+            "planner": os.environ.get("PLANNER_MODEL", default_model),
+            "builder": os.environ.get("BUILDER_MODEL", default_model),
+            "reflector": os.environ.get("REFLECTOR_MODEL", default_model),
         }
 
     def chat(self, stage: str, system: str, user: str,
@@ -82,8 +87,8 @@ class LLMClient:
             return ""
         if not self.api_key:
             raise RuntimeError(
-                "AI_API_KEY is not set. Configure it in the agent-runtime "
-                "environment or run with --dry-run.")
+                "Neither GROQ_API_KEY nor AI_API_KEY is set. Configure one "
+                "in the agent-runtime environment or run with --dry-run.")
         url = f"{self.base_url}/chat/completions"
         payload = {
             "model": self.models.get(stage, self.models["planner"]),

@@ -38,7 +38,7 @@ FORBIDDEN_PATTERNS = (
 )
 
 README_MARKER_RE = re.compile(r"<!--\s*AGENT:([A-Z_]+)_(START|END)\s*-->")
-SECRETISH_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})")
+SECRETISH_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{8,}|gsk_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})")
 
 
 def scrub(text: str) -> str:
@@ -50,7 +50,8 @@ def scrub(text: str) -> str:
     if not text:
         return text
     out = text
-    secret = os.environ.get("AI_API_KEY", "")
+    secret = (os.environ.get("AI_API_KEY")
+              or os.environ.get("GROQ_API_KEY", ""))
     if secret:
         out = out.replace(secret, "[REDACTED]")
         # Scrub partial leaks: long prefixes/suffixes of the real key.
