@@ -1,0 +1,16 @@
+{
+  "cycle": 3,
+  "title": "Interval Merger",
+  "topic": "interval-merge",
+  "mode": "micro-tool",
+  "version": 1,
+  "score": 1,
+  "keywords": [
+    "interval",
+    "merge",
+    "range",
+    "cli",
+    "utility"
+  ],
+  "rationale": "A tiny, zero\u2011dependency CLI that normalises arbitrary numeric intervals into the smallest set of non\u2011overlapping ranges."
+}
