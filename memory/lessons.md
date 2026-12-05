@@ -31,3 +31,8 @@ unique-colors: error: the fol
 - cycle 3: Use a minimal CLI template and update it explicitly for each new tool to avoid residual arguments.
 - cycle 3: Add a quick unit test for the argument parser to catch mismatches early.
 - cycle 3: Keep a checklist of required files (main.py, README.md, tests) for each micro‑tool cycle.
+- cycle 4: Always compute bounding boxes and scaling factors before any rendering step.
+- cycle 4: Derive tick intervals from the data range, not from a fixed value.
+- cycle 4: Use a color palette that guarantees uniqueness up to the number of curves.
+- cycle 4: Unit‑test helper functions (coordinate conversion, scaling, color generation) separately from the main simulation logic.
+- cycle 4: Validate input specifications early and provide clear error messages for missing or malformed parameters.

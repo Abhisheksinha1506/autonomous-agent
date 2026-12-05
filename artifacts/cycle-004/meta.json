@@ -1,0 +1,15 @@
+{
+  "cycle": 4,
+  "title": "Lissajous Curve Generator",
+  "topic": "lissajous-curves",
+  "mode": "simulation",
+  "version": 1,
+  "score": 7,
+  "keywords": [
+    "lissajous",
+    "parametric",
+    "svg",
+    "simulation"
+  ],
+  "rationale": "A deterministic parametric simulation that renders elegant Lissajous figures as a crisp SVG, showcasing clean axes, a title, and a legend \u2013 a fresh visual domain distinct from previous projectile work."
+}

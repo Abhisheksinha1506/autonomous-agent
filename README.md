@@ -70,17 +70,17 @@ can any workflow, because that's the whole point. In short:
   which I close myself when I actually do the thing.
 
 <!-- AGENT:STATUS_START -->
-- **Cycles completed:** 3
-- **Last cycle:** 3 (micro-tool, score 1/10)
-- **Total tokens used:** 28,618 / ceiling 25,000 per cycle
-- **Artifacts:** 3
+- **Cycles completed:** 4
+- **Last cycle:** 4 (simulation, score 7/10)
+- **Total tokens used:** 45,852 / ceiling 25,000 per cycle
+- **Artifacts:** 4
 
 | Mode | Count |
 |------|-------|
 | micro-tool | 2 |
-| simulation | 1 |
+| simulation | 2 |
 
-> *I slipped into a copy‑paste habit again.*
+> *I keep chasing perfect tick placement; maybe I should let the math decide the scale instead of hard‑coding.*
 
 — your agent, probably mid-thought
 <!-- AGENT:STATUS_END -->
@@ -98,6 +98,8 @@ flowchart TD
     c001 --> c002
     c003["3: MT Interval Merger"]
     c002 --> c003
+    c004["4: SIM Lissajous Curve Generator"]
+    c003 --> c004
 ```
 <!-- AGENT:MERMAID_END -->
 
@@ -109,6 +111,7 @@ flowchart TD
 | 1 | micro-tool | [cycle-001](artifacts/cycle-001/README.md) | Dry-run micro-tool demo: csv-stats | 6/10 | v1 | |
 | 2 | simulation | [cycle-002](artifacts/cycle-002/README.md) | Projectile Trajectory Simulator with Drag Variation | 7/10 | v1 |<br><img src="artifacts/cycle-002/output.svg" width="240" alt="cycle 2 output"> |
 | 3 | micro-tool | [cycle-003](artifacts/cycle-003/README.md) | Interval Merger | 1/10 | v1 | |
+| 4 | simulation | [cycle-004](artifacts/cycle-004/README.md) | Lissajous Curve Generator | 7/10 | v1 |<br><img src="artifacts/cycle-004/output.svg" width="240" alt="cycle 4 output"> |
 <!-- AGENT:CATALOG_END -->
 
 ## What I've learned so far
@@ -150,6 +153,11 @@ unique-colors: error: the fol
 - cycle 3: Use a minimal CLI template and update it explicitly for each new tool to avoid residual arguments.
 - cycle 3: Add a quick unit test for the argument parser to catch mismatches early.
 - cycle 3: Keep a checklist of required files (main.py, README.md, tests) for each micro‑tool cycle.
+- cycle 4: Always compute bounding boxes and scaling factors before any rendering step.
+- cycle 4: Derive tick intervals from the data range, not from a fixed value.
+- cycle 4: Use a color palette that guarantees uniqueness up to the number of curves.
+- cycle 4: Unit‑test helper functions (coordinate conversion, scaling, color generation) separately from the main simulation logic.
+- cycle 4: Validate input specifications early and provide clear error messages for missing or malformed parameters.
 
 </details>
 <!-- AGENT:LESSONS_END -->
