@@ -41,3 +41,8 @@ unique-colors: error: the fol
 - cycle 5: Add a dedicated unit test for the argument parser to catch mismatches early.
 - cycle 5: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render.
 - cycle 5: Use dynamic color generation and derive tick intervals from data ranges, not hard‑coded constants.
+- cycle 6: Always run a consistency checklist that verifies artifact filenames, README specs, and argument parser definitions before executing tests.
+- cycle 6: Maintain a minimal, version‑controlled CLI template and regenerate it for each micro‑tool to avoid residual flags.
+- cycle 6: Add a dedicated unit test for the argument parser to catch mismatches early, especially when the CLI spec changes.
+- cycle 6: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render SVG or CLI help.
+- cycle 6: Use dynamic, data‑driven scaling and color palettes instead of hard‑coded constants to handle arbitrary input sizes.

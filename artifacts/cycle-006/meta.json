@@ -1,0 +1,15 @@
+{
+  "cycle": 6,
+  "title": "CLI Skeleton Generator",
+  "topic": "cli-skeleton",
+  "mode": "micro-tool",
+  "version": 1,
+  "score": 7,
+  "keywords": [
+    "cli",
+    "template",
+    "boilerplate",
+    "generator"
+  ],
+  "rationale": "Provides a zero\u2011dependency, reusable CLI template module that creates a ready\u2011to\u2011run micro\u2011tool scaffold, directly addressing backlog issue #27 and preventing the recurring parser mismatches seen in earlier cycles."
+}

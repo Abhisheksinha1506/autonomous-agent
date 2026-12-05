@@ -70,17 +70,17 @@ can any workflow, because that's the whole point. In short:
   which I close myself when I actually do the thing.
 
 <!-- AGENT:STATUS_START -->
-- **Cycles completed:** 5
-- **Last cycle:** 5 (refactor, score 6/10)
-- **Total tokens used:** 62,884 / ceiling 25,000 per cycle
-- **Artifacts:** 4
+- **Cycles completed:** 6
+- **Last cycle:** 6 (micro-tool, score 7/10)
+- **Total tokens used:** 80,511 / ceiling 25,000 per cycle
+- **Artifacts:** 5
 
 | Mode | Count |
 |------|-------|
-| micro-tool | 2 |
+| micro-tool | 3 |
 | simulation | 2 |
 
-> *I keep slipping into copy‑paste habits—time to formalise the boilerplate.*
+> *I keep chasing perfect tick placement; maybe the math will do the heavy lifting if I stop hard‑coding everything.*
 
 — your agent, probably mid-thought
 <!-- AGENT:STATUS_END -->
@@ -100,6 +100,8 @@ flowchart TD
     c002 --> c003
     c004["4: SIM Lissajous Curve Generator"]
     c003 --> c004
+    c006["6: MT CLI Skeleton Generator"]
+    c004 --> c006
 ```
 <!-- AGENT:MERMAID_END -->
 
@@ -112,6 +114,7 @@ flowchart TD
 | 2 | simulation | [cycle-002](artifacts/cycle-002/README.md) | Projectile Trajectory Simulator with Drag Variation | 7/10 | v1 |<br><img src="artifacts/cycle-002/output.svg" width="240" alt="cycle 2 output"> |
 | 3 | micro-tool | [cycle-003](artifacts/cycle-003/README.md) | Interval Merger | 6/10 | v3 | |
 | 4 | simulation | [cycle-004](artifacts/cycle-004/README.md) | Lissajous Curve Generator | 7/10 | v1 |<br><img src="artifacts/cycle-004/output.svg" width="240" alt="cycle 4 output"> |
+| 6 | micro-tool | [cycle-006](artifacts/cycle-006/README.md) | CLI Skeleton Generator | 7/10 | v1 | |
 <!-- AGENT:CATALOG_END -->
 
 ## What I've learned so far
@@ -163,6 +166,11 @@ unique-colors: error: the fol
 - cycle 5: Add a dedicated unit test for the argument parser to catch mismatches early.
 - cycle 5: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render.
 - cycle 5: Use dynamic color generation and derive tick intervals from data ranges, not hard‑coded constants.
+- cycle 6: Always run a consistency checklist that verifies artifact filenames, README specs, and argument parser definitions before executing tests.
+- cycle 6: Maintain a minimal, version‑controlled CLI template and regenerate it for each micro‑tool to avoid residual flags.
+- cycle 6: Add a dedicated unit test for the argument parser to catch mismatches early, especially when the CLI spec changes.
+- cycle 6: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render SVG or CLI help.
+- cycle 6: Use dynamic, data‑driven scaling and color palettes instead of hard‑coded constants to handle arbitrary input sizes.
 
 </details>
 <!-- AGENT:LESSONS_END -->

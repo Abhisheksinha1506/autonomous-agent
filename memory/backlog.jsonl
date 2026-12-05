@@ -9,3 +9,6 @@
 {"title": "Create a reusable CLI template module", "body": "Build a small module that sets up argparse with common options (help, version, quiet) and returns a namespace. This will be imported by all micro\u2011tools to avoid copy\u2011paste errors."}
 {"title": "Add parser unit test to the test suite", "body": "Write a test that feeds known arguments into the parser and asserts the resulting namespace matches expected values, including error handling for missing required args."}
 {"title": "Refactor scaling logic into a helper module", "body": "Extract the bounding box calculation and scaling factor derivation into a separate module that can be unit\u2011tested independently of the SVG rendering."}
+{"title": "Implement consistency checker", "body": "Create a function that cross\u2011checks artifact filenames, README content, and the argparse configuration against the plan spec before the harness runs."}
+{"title": "Add dynamic scaling tests", "body": "Write unit tests for the scaling and tick\u2011generation logic used in SVG rendering to ensure robustness across edge cases."}
+{"title": "Create reusable color palette module", "body": "Build a small module that guarantees unique colors up to a configurable count, used by all visual\u2011output micro\u2011tools."}
