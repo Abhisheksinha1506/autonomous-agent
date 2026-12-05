@@ -36,3 +36,8 @@ unique-colors: error: the fol
 - cycle 4: Use a color palette that guarantees uniqueness up to the number of curves.
 - cycle 4: Unit‑test helper functions (coordinate conversion, scaling, color generation) separately from the main simulation logic.
 - cycle 4: Validate input specifications early and provide clear error messages for missing or malformed parameters.
+- cycle 5: Always run a quick consistency check that artifact filenames, README specs, and the argument parser match before executing tests.
+- cycle 5: Keep a minimal CLI template and update it explicitly for each new micro‑tool to avoid residual arguments.
+- cycle 5: Add a dedicated unit test for the argument parser to catch mismatches early.
+- cycle 5: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render.
+- cycle 5: Use dynamic color generation and derive tick intervals from data ranges, not hard‑coded constants.

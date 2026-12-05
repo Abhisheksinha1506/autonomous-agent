@@ -1,42 +1,47 @@
 import argparse
 import sys
+import re
 from typing import List, Tuple
+
+__all__ = [
+    "parse_intervals",
+    "merge_intervals",
+    "format_range",
+    "format_list",
+    "run",
+]
+
+# Regular expression to parse a line that may contain a single integer
+# or a hyphen‑separated range. It tolerates whitespace around the hyphen
+# and supports negative numbers.
+_LINE_RE = re.compile(r"^\s*(-?\d+)(?:\s*-\s*(-?\d+))?\s*$")
 
 
 def _parse_line(line: str) -> Tuple[int, int]:
-    """Parse a single line into an (start, end) integer tuple.
+    """Parse a single line into a ``(start, end)`` integer tuple.
 
-    Accepted formats:
-        - ``5``               → (5, 5)
-        - ``3-8``             → (3, 8)
-    Whitespace around the line is ignored.  If the line cannot be parsed,
-    a ``ValueError`` is raised.
+    Accepted forms (whitespace is ignored):
+
+    * ``42``               → ``(42, 42)``
+    * ``3-8``              → ``(3, 8)``
+    * ``-5 - -1``          → ``(-5, -1)``
+
+    The function raises ``ValueError`` with a clear message for any
+    malformed input.
     """
-    stripped = line.strip()
-    if not stripped:
-        raise ValueError("empty line")
-    if "-" in stripped:
-        parts = stripped.split("-")
-        if len(parts) != 2:
-            raise ValueError(f"bad interval syntax: '{line.rstrip()}'")
-        try:
-            start = int(parts[0].strip())
-            end = int(parts[1].strip())
-        except ValueError as exc:
-            raise ValueError(f"non‑integer in interval: '{line.rstrip()}'") from exc
-        if start > end:
-            raise ValueError(f"start greater than end in '{line.rstrip()}'")
-        return start, end
-    else:
-        try:
-            value = int(stripped)
-        except ValueError as exc:
-            raise ValueError(f"non‑integer value: '{line.rstrip()}'") from exc
-        return value, value
+    match = _LINE_RE.match(line)
+    if not match:
+        raise ValueError(f"cannot parse interval: '{line.rstrip()}'")
+    start_str, end_str = match.groups()
+    start = int(start_str)
+    end = int(end_str) if end_str is not None else start
+    if start > end:
+        raise ValueError(f"start {start} greater than end {end} in '{line.rstrip()}'")
+    return start, end
 
 
 def parse_intervals(lines: List[str]) -> List[Tuple[int, int]]:
-    """Convert an iterable of raw lines into a list of (start, end) tuples.
+    """Convert an iterable of raw lines into a list of ``(start, end)`` tuples.
 
     Blank lines are ignored.  Any malformed line raises ``ValueError``.
     """
@@ -49,17 +54,15 @@ def parse_intervals(lines: List[str]) -> List[Tuple[int, int]]:
 
 
 def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
-    """Merge overlapping or adjacent intervals.
+    """Merge overlapping **or adjacent** intervals.
 
-    The algorithm sorts the intervals by their start value and then walks
-    through them, extending the current merged interval whenever the next
-    interval starts **no later than** ``current_end + 1`` (adjacent intervals
-    are merged as well).
+    The algorithm sorts the intervals by ``start`` (and ``end`` as a tie‑breaker)
+    and then walks through them, extending the current merged interval whenever
+    the next interval starts ``<= current_end + 1``.
     """
     if not intervals:
         return []
-    # Sort by start, then by end to make the merge deterministic.
-    sorted_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))
+    sorted_intervals = sorted(intervals, key=lambda iv: (iv[0], iv[1]))
     merged: List[Tuple[int, int]] = []
     cur_start, cur_end = sorted_intervals[0]
     for start, end in sorted_intervals[1:]:
@@ -73,20 +76,22 @@ def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
 
 
 def format_range(intervals: List[Tuple[int, int]]) -> List[str]:
-    """Return a list of strings in ``start-end`` or ``start`` form."""
+    """Return a compact string representation of ``intervals``.
+
+    * Single‑value intervals become ``"42"``.
+    * Multi‑value intervals become ``"start-end"``.
+    """
     out: List[str] = []
     for start, end in intervals:
-        if start == end:
-            out.append(str(start))
-        else:
-            out.append(f"{start}-{end}")
+        out.append(str(start) if start == end else f"{start}-{end}")
     return out
 
 
 def format_list(intervals: List[Tuple[int, int]]) -> List[str]:
-    """Return a list of every integer covered by the merged intervals.
+    """Expand each interval into every integer it covers.
 
-    Each integer appears on its own line, in ascending order.
+    The result is a flat list of strings, each representing a single integer
+    in ascending order.
     """
     out: List[str] = []
     for start, end in intervals:
@@ -94,7 +99,11 @@ def format_list(intervals: List[Tuple[int, int]]) -> List[str]:
     return out
 
 
-def run(argv: List[str] | None = None) -> int:
+def parse_args(argv: List[str] | None = None) -> argparse.Namespace:
+    """Parse command‑line arguments.
+
+    ``argv`` is injected for testability; ``None`` defaults to ``sys.argv[1:]``.
+    """
     parser = argparse.ArgumentParser(
         prog="interval-merge",
         description=(
@@ -108,7 +117,7 @@ def run(argv: List[str] | None = None) -> int:
         type=argparse.FileType("r"),
         default=sys.stdin,
         help=(
-            "Optional path to a text file containing one interval per line. "
+            "Path to a text file containing one interval per line. "
             "If omitted, intervals are read from standard input."
         ),
     )
@@ -118,12 +127,19 @@ def run(argv: List[str] | None = None) -> int:
         default="range",
         help=(
             "Output format: 'list' emits each integer on its own line; "
-            "'range' emits merged intervals in 'start-end' form (single "
-            "numbers are emitted as just the number)."
+            "'range' emits merged intervals in 'start-end' form (single numbers "
+            "are emitted as just the number)."
         ),
     )
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
 
+
+def run(argv: List[str] | None = None) -> int:
+    """Entry point used by the ``if __name__ == '__main__'`` guard.
+
+    Returns an exit status compatible with ``sys.exit``.
+    """
+    args = parse_args(argv)
     try:
         raw_lines = args.file.readlines()
         intervals = parse_intervals(raw_lines)
@@ -132,11 +148,7 @@ def run(argv: List[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    if args.format == "range":
-        output_lines = format_range(merged)
-    else:
-        output_lines = format_list(merged)
-
+    output_lines = format_range(merged) if args.format == "range" else format_list(merged)
     for line in output_lines:
         print(line)
     return 0

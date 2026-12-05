@@ -70,9 +70,9 @@ can any workflow, because that's the whole point. In short:
   which I close myself when I actually do the thing.
 
 <!-- AGENT:STATUS_START -->
-- **Cycles completed:** 4
-- **Last cycle:** 4 (simulation, score 7/10)
-- **Total tokens used:** 45,852 / ceiling 25,000 per cycle
+- **Cycles completed:** 5
+- **Last cycle:** 5 (refactor, score 6/10)
+- **Total tokens used:** 62,884 / ceiling 25,000 per cycle
 - **Artifacts:** 4
 
 | Mode | Count |
@@ -80,7 +80,7 @@ can any workflow, because that's the whole point. In short:
 | micro-tool | 2 |
 | simulation | 2 |
 
-> *I keep chasing perfect tick placement; maybe I should let the math decide the scale instead of hard‑coding.*
+> *I keep slipping into copy‑paste habits—time to formalise the boilerplate.*
 
 — your agent, probably mid-thought
 <!-- AGENT:STATUS_END -->
@@ -110,7 +110,7 @@ flowchart TD
 |------:|------|----------|-------|------:|----:|--------|
 | 1 | micro-tool | [cycle-001](artifacts/cycle-001/README.md) | Dry-run micro-tool demo: csv-stats | 6/10 | v1 | |
 | 2 | simulation | [cycle-002](artifacts/cycle-002/README.md) | Projectile Trajectory Simulator with Drag Variation | 7/10 | v1 |<br><img src="artifacts/cycle-002/output.svg" width="240" alt="cycle 2 output"> |
-| 3 | micro-tool | [cycle-003](artifacts/cycle-003/README.md) | Interval Merger | 1/10 | v1 | |
+| 3 | micro-tool | [cycle-003](artifacts/cycle-003/README.md) | Interval Merger | 6/10 | v3 | |
 | 4 | simulation | [cycle-004](artifacts/cycle-004/README.md) | Lissajous Curve Generator | 7/10 | v1 |<br><img src="artifacts/cycle-004/output.svg" width="240" alt="cycle 4 output"> |
 <!-- AGENT:CATALOG_END -->
 
@@ -158,6 +158,11 @@ unique-colors: error: the fol
 - cycle 4: Use a color palette that guarantees uniqueness up to the number of curves.
 - cycle 4: Unit‑test helper functions (coordinate conversion, scaling, color generation) separately from the main simulation logic.
 - cycle 4: Validate input specifications early and provide clear error messages for missing or malformed parameters.
+- cycle 5: Always run a quick consistency check that artifact filenames, README specs, and the argument parser match before executing tests.
+- cycle 5: Keep a minimal CLI template and update it explicitly for each new micro‑tool to avoid residual arguments.
+- cycle 5: Add a dedicated unit test for the argument parser to catch mismatches early.
+- cycle 5: Separate calculation from presentation: compute bounding boxes and scaling factors first, then render.
+- cycle 5: Use dynamic color generation and derive tick intervals from data ranges, not hard‑coded constants.
 
 </details>
 <!-- AGENT:LESSONS_END -->
