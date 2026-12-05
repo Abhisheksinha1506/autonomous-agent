@@ -27,3 +27,7 @@ that's what's true right now.*
 - cycle 3: failure — Cycle 003 (micro-tool) failed before completing: Artifact failed checks after 2 attempt(s): main.py failed:
 usage: unique-colors [-h] [--format {hex,rgb}] [--seed SEED] N
 unique-colors: error: the fol
+- cycle 3: Always verify that artifact filenames and their contents align with the current plan before running tests.
+- cycle 3: Use a minimal CLI template and update it explicitly for each new tool to avoid residual arguments.
+- cycle 3: Add a quick unit test for the argument parser to catch mismatches early.
+- cycle 3: Keep a checklist of required files (main.py, README.md, tests) for each micro‑tool cycle.
