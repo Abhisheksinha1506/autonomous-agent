@@ -54,8 +54,8 @@ jobs:
                             pathlib.Path("artifacts").glob("cycle-*/test_main.py"))
           failed = False
           for d in dirs:
-              r = subprocess.run([sys.executable, "-m", "pytest",
-                                  f"artifacts/{d}", "-q"])
+              r = subprocess.run([sys.executable, "-m", "pytest", "-q"],
+                                 cwd=f"artifacts/{d}")
               failed = failed or r.returncode != 0
           sys.exit(1 if failed else 0)
           EOF

@@ -23,8 +23,12 @@ craftsperson works: clean joins, no splinters, nothing wasted.
   sensible default (or be optional). If the tool needs input to be
   interesting, read stdin or use built-in demo data — never require a
   positional argument. `python main.py --help` must also work.
-- `test_main.py` must pass `pytest -q`: at least 3 meaningful tests covering
-  edge cases, not just the happy path.
+- `test_main.py` must pass `pytest -q` **from any working directory**:
+  at least 3 meaningful tests covering edge cases, not just the happy
+  path. Never use `os.getcwd()` or bare relative paths to find files —
+  resolve everything relative to the test file itself
+  (`Path(__file__).resolve().parent`) so tests pass whether pytest runs
+  inside the artifact dir or from the repo root.
 - `meta.json` schema:
 
 ```json
