@@ -18,7 +18,11 @@ craftsperson works: clean joins, no splinters, nothing wasted.
 ## Hard requirements
 
 - Python 3.11+, **standard library only**. No pip installs, no network.
-- `main.py` must run cleanly via `python main.py` and exit 0.
+- `main.py` must run cleanly via `python main.py` **with zero arguments**
+  and exit 0. This is non-negotiable: every CLI argument must have a
+  sensible default (or be optional). If the tool needs input to be
+  interesting, read stdin or use built-in demo data — never require a
+  positional argument. `python main.py --help` must also work.
 - `test_main.py` must pass `pytest -q`: at least 3 meaningful tests covering
   edge cases, not just the happy path.
 - `meta.json` schema:
